@@ -307,6 +307,28 @@ const dict = {
   'teacher.attended': { en: 'Attended', ru: 'Пришла', he: 'הגיעה' },
   'teacher.noShow': { en: 'No-show', ru: 'Не пришла', he: 'לא הגיעה' },
   'teacher.empty': { en: 'No classes today', ru: 'Сегодня занятий нет', he: 'אין שיעורים היום' },
+
+  // календарь
+  'calendar.next': { en: 'Next month', ru: 'Следующий месяц', he: 'החודש הבא' },
+  'calendar.prev': { en: 'Previous month', ru: 'Предыдущий месяц', he: 'החודש הקודם' },
+  'calendar.classes': { en: 'classes: {n}', ru: 'занятий: {n}', he: 'שיעורים: {n}' },
+  'calendar.empty': { en: 'No classes on this day', ru: 'В этот день занятий нет', he: 'אין שיעורים ביום הזה' },
+  'teacher.roster': { en: 'Booked students', ru: 'Записавшиеся', he: 'תלמידות רשומות' },
+  'home.notStarted': { en: '{left} of {total} lessons · starts at the first class, by {date} at the latest', ru: '{left} из {total} занятий · начнётся с первого занятия, не позже {date}', he: '{left} מתוך {total} שיעורים · יתחיל בשיעור הראשון, לא יאוחר מ־{date}' },
+
+  // покупка абонемента (макет)
+  'buy.title': { en: 'Buy membership', ru: 'Купить абонемент', he: 'קניית מנוי' },
+  'buy.plan': { en: 'Plan', ru: 'План', he: 'תוכנית' },
+  'buy.classes': { en: '{n} classes', ru: '{n} занятий', he: '{n} שיעורים' },
+  'buy.classes4': { en: '4 classes', ru: '4 занятия', he: '4 שיעורים' },
+  'buy.validity': { en: 'valid {n} days', ru: 'срок {n} дней', he: 'בתוקף {n} ימים' },
+  'buy.perClass': { en: '₪{n} per class', ru: '₪{n} за занятие', he: '₪{n} לשיעור' },
+  'buy.payWith': { en: 'Pay with', ru: 'Способ оплаты', he: 'אמצעי תשלום' },
+  'buy.card': { en: 'Credit card', ru: 'Банковская карта', he: 'כרטיס אשראי' },
+  'buy.confirm': { en: 'Pay ₪{n}', ru: 'Оплатить ₪{n}', he: 'תשלום ₪{n}' },
+  'buy.demo': { en: 'Demo: no money is charged.', ru: 'Демо: деньги не списываются.', he: 'הדגמה: לא מתבצע חיוב.' },
+  'buy.done': { en: 'Membership added', ru: 'Абонемент добавлен', he: 'המנוי נוסף' },
+  'buy.toHome': { en: 'See my memberships', ru: 'Мои абонементы', he: 'למנויים שלי' },
 } satisfies Record<string, Entry>;
 
 export type TKey = keyof typeof dict;

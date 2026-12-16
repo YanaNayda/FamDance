@@ -9,7 +9,7 @@ import { Badge, Card, Header, ProgressBar, s, Screen } from '@/features/admin/ui
 import { CLASSES, DEMO_STUDENT, hallById, HEELS_HISTORY, teacherName } from '@/features/classes/demo-data';
 import { daysUntil, useFormat } from '@/features/classes/format';
 import { Line } from '@/features/classes/line';
-import { computeBonus, freeCancelDeadline } from '@/features/classes/rules';
+import { addDays, computeBonus, freeCancelDeadline } from '@/features/classes/rules';
 import { useStudent } from '@/features/student/store';
 import { useI18n } from '@/i18n';
 
@@ -20,7 +20,7 @@ export default function StudentHome() {
   const [now] = useState(() => new Date());
   const [main, ...others] = subscriptions;
   const bonus = computeBonus(HEELS_HISTORY);
-  const myClasses = CLASSES.filter((c) => bookings.includes(c.id));
+  const myClasses = CLASSES.filter((c) => c.startsAt > now && bookings.includes(c.id));
   const big = { fontSize: 28, fontWeight: '700', color: FAM.white } as const;
 
   return (
@@ -52,7 +52,9 @@ export default function StudentHome() {
         {others.map((m) => (
           <Card key={m.id} style={{ borderStartWidth: 4, borderStartColor: hallById(m.hallId).color }}>
             <Line style={s.section}>{m.styleId} • {pick(hallById(m.hallId).name)}</Line>
-            <Line style={s.sub}>{t('home.lessonsShort', { left: m.lessonsLeft, total: m.lessonsTotal, date: m.expiresAt ? f.date(m.expiresAt) : '—' })}</Line>
+            <Line style={s.sub}>{m.expiresAt
+              ? t('home.lessonsShort', { left: m.lessonsLeft, total: m.lessonsTotal, date: f.date(m.expiresAt) })
+              : t('home.notStarted', { left: m.lessonsLeft, total: m.lessonsTotal, date: f.date(addDays(m.purchasedAt, DEFAULT_RULES.activationMaxDays)) })}</Line>
           </Card>
         ))}
 
