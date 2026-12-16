@@ -1,32 +1,39 @@
-// Вкладки администратора: Обзор · Расписание · Ученицы · Отчёты · Настройки.
-// JS-вкладки (а не NativeTabs) — одинаково работают на телефоне и в браузере для демо.
-// Проверку роли (только admin) добавим с входом через Supabase:
-// в корневом _layout — <Stack.Protected guard={role === 'admin'}>.
+// Вкладки администратора: Обзор · Расписание · Ученицы · Преподаватели · Отчёты · Настройки.
+// JS-вкладки (expo-router/js-tabs) — одинаково работают на телефоне и в браузере.
+// AdminProvider — общее состояние админки для всех вкладок.
+// Проверку роли (только admin) добавим с входом через Supabase: <Stack.Protected guard={role === 'admin'}>.
 import { Tabs } from 'expo-router/js-tabs';
-import { Text, type ColorValue } from 'react-native';
+import type { ColorValue } from 'react-native';
 
 import { FAM } from '@/constants/fam';
+import { AdminProvider } from '@/features/admin/store';
+import { Icon, type IconName } from '@/features/admin/ui';
+import { useI18n } from '@/i18n';
 
-const icon = (glyph: string) =>
+const icon = (name: IconName) =>
   function TabIcon({ color }: { color: ColorValue }) {
-    return <Text style={{ color, fontSize: 20 }}>{glyph}</Text>;
+    return <Icon name={name} color={color} size={24} />;
   };
 
 export default function AdminTabs() {
+  const { t } = useI18n();
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: FAM.primary,
-        tabBarInactiveTintColor: FAM.muted,
-        tabBarStyle: { backgroundColor: FAM.surface, borderTopColor: FAM.line },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-      }}>
-      <Tabs.Screen name="index" options={{ title: 'Обзор', tabBarIcon: icon('▦') }} />
-      <Tabs.Screen name="schedule" options={{ title: 'Расписание', tabBarIcon: icon('▤') }} />
-      <Tabs.Screen name="students" options={{ title: 'Ученицы', tabBarIcon: icon('☺') }} />
-      <Tabs.Screen name="reports" options={{ title: 'Отчёты', tabBarIcon: icon('▥') }} />
-      <Tabs.Screen name="settings" options={{ title: 'Настройки', tabBarIcon: icon('⚙') }} />
-    </Tabs>
+    <AdminProvider>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: FAM.primary,
+          tabBarInactiveTintColor: FAM.muted,
+          tabBarStyle: { backgroundColor: FAM.surface, borderTopColor: FAM.line },
+          tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
+        }}>
+        <Tabs.Screen name="index" options={{ title: t('tabs.overview'), tabBarIcon: icon('grid') }} />
+        <Tabs.Screen name="schedule" options={{ title: t('tabs.schedule'), tabBarIcon: icon('calendar') }} />
+        <Tabs.Screen name="students" options={{ title: t('tabs.students'), tabBarIcon: icon('users') }} />
+        <Tabs.Screen name="teachers" options={{ title: t('tabs.teachers'), tabBarIcon: icon('teacher') }} />
+        <Tabs.Screen name="reports" options={{ title: t('tabs.reports'), tabBarIcon: icon('chart') }} />
+        <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: icon('sliders') }} />
+      </Tabs>
+    </AdminProvider>
   );
 }

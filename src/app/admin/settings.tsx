@@ -1,48 +1,122 @@
-// A08 Настройки и правила — показывает правила студии из одного источника (studio-rules.ts).
-import { ScrollView, Text, View } from 'react-native';
+// A08 Настройки: язык, кто администратор, правила и цены студии.
+// Правила и цены можно менять; «Сохранить» записывает их на устройство (потом — в Supabase).
+import { useState } from 'react';
+import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 
 import { FAM } from '@/constants/fam';
-import { PRICES, STUDIO_RULES as R } from '@/constants/studio-rules';
-import { Card, Header, Screen, s } from '@/features/admin/ui';
+import { DEFAULT_PRICES, DEFAULT_RULES, type BooleanRuleKey, type NumericRuleKey, type Prices, type Rules } from '@/constants/studio-rules';
+import { LanguageSwitcher } from '@/features/admin/language-switcher';
+import { useAdmin, type Profile } from '@/features/admin/store';
+import { Button, Card, Field, Header, Icon, Screen, s } from '@/features/admin/ui';
+import { useI18n } from '@/i18n';
+import type { TKey } from '@/i18n/translations';
 
-const RULES: [string, string][] = [
-  ['Срок абонемента', `${R.membershipDays} дн.`],
-  ['Активация', `первая запись, не позже ${R.activationMaxDays} дн. после покупки`],
-  ['Отмена без списания', `за ${R.cancelBeforeHours} ч`],
-  ['Запись закрывается', `за ${R.bookingClosesHours} ч до начала`],
-  ['Бонус', `${R.bonusStreak} подряд одного стиля → ${R.bonusStreak + 1}-е бесплатно`],
-  ['Заморозка', `только абонемент на ${R.freezeOnlyLessons}, до ${R.freezeMaxDays} дн.`],
-  ['Студия отменила', `+${R.studioCancelBonusLessons} занятие и +${R.studioCancelExtendDays} дн.`],
-  ['Замена тренера', 'занятие состоялось'],
-  ['Неотмеченная запись', 'списывается'],
-  ['Возврат денег', 'нет'],
+const NUMERIC_RULES: NumericRuleKey[] = [
+  'membershipDays', 'activationMaxDays', 'cancelBeforeHours', 'bookingClosesHours',
+  'bonusStreak', 'freezeMaxDays', 'studioCancelBonusLessons', 'studioCancelExtendDays',
 ];
+const BOOLEAN_RULES: BooleanRuleKey[] = ['teacherReplacementCounts', 'unmarkedBookingIsCharged', 'refundsAllowed'];
+const PRICE_KEYS = Object.keys(DEFAULT_PRICES) as (keyof Prices)[];
 
 export default function AdminSettings() {
+  const { t } = useI18n();
+  const admin = useAdmin();
+  const [rules, setRules] = useState<Rules>(admin.rules);
+  const [prices, setPrices] = useState<Prices>(admin.prices);
+  const [profile, setProfile] = useState<Profile>(admin.profile);
+  const [saved, setSaved] = useState(false);
+
+  const dirty =
+    JSON.stringify(rules) !== JSON.stringify(admin.rules) ||
+    JSON.stringify(prices) !== JSON.stringify(admin.prices) ||
+    JSON.stringify(profile) !== JSON.stringify(admin.profile);
+
+  const touch = () => setSaved(false);
+
+  async function save() {
+    await admin.saveSettings(rules, prices, profile);
+    setSaved(true);
+  }
+
+  function reset() {
+    setRules(DEFAULT_RULES);
+    setPrices(DEFAULT_PRICES);
+    touch();
+  }
+
   return (
     <Screen>
-      <Header title="Настройки" over="Правила студии" />
-      <ScrollView contentContainerStyle={s.content}>
+      <Header title={t('tabs.settings')} over={t('settings.over')} />
+      <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+        {/* Язык */}
+        <View style={[s.row, { gap: 8 }]}>
+          <Icon name="globe" size={18} />
+          <Text style={s.section}>{t('lang.label')}</Text>
+        </View>
+        <LanguageSwitcher />
+
+        {/* Кто администратор */}
+        <View style={[s.row, { gap: 8, marginTop: 8 }]}>
+          <Icon name="person" size={18} />
+          <Text style={s.section}>{t('settings.profile')}</Text>
+        </View>
         <Card>
-          {RULES.map(([k, v]) => <Line key={k} k={k} v={v} />)}
+          <Field label={t('settings.adminName')} value={profile.adminName} onChangeText={(v) => { setProfile((p) => ({ ...p, adminName: v })); touch(); }} />
+          <Field label={t('settings.studioName')} value={profile.studioName} onChangeText={(v) => { setProfile((p) => ({ ...p, studioName: v })); touch(); }} />
         </Card>
-        <Text style={{ fontSize: 15, fontWeight: '600', color: FAM.text }}>Цены</Text>
+
+        {/* Правила */}
+        <Text style={[s.section, { marginTop: 8 }]}>{t('settings.rules')}</Text>
         <Card>
-          <Line k="Ветеран · 8 / 4" v={`₪${PRICES.veteran[8]} / ₪${PRICES.veteran[4]}`} />
-          <Line k="Новый прайс · 8 / 4" v={`₪${PRICES.new[8]} / ₪${PRICES.new[4]}`} />
-          <Line k="Пробное / разовое" v={`₪${PRICES.trial} / ₪${PRICES.single}`} />
-          <Line k="Второй стиль 8+8 / 8+4 / 4+4" v={`₪${PRICES.secondStyle['8+8']} / ₪${PRICES.secondStyle['8+4']} / ₪${PRICES.secondStyle['4+4']}`} />
+          {NUMERIC_RULES.map((k) => (
+            <Stepper key={k} label={t(`rule.${k}` as TKey)} value={rules[k]} onChange={(v) => { setRules((r) => ({ ...r, [k]: v })); touch(); }} />
+          ))}
+          {BOOLEAN_RULES.map((k) => (
+            <View key={k} style={[s.row, { justifyContent: 'space-between' }]}>
+              <Text style={[s.sub, { flex: 1, color: FAM.text }]}>{t(`rule.${k}` as TKey)}</Text>
+              <Switch value={rules[k]} onValueChange={(v) => { setRules((r) => ({ ...r, [k]: v })); touch(); }} trackColor={{ true: FAM.primary }} />
+            </View>
+          ))}
         </Card>
+
+        {/* Цены */}
+        <Text style={[s.section, { marginTop: 8 }]}>{t('settings.prices')}</Text>
+        <Card>
+          {PRICE_KEYS.map((k) => (
+            <View key={k} style={[s.row, { justifyContent: 'space-between' }]}>
+              <Text style={[s.sub, { flex: 1, color: FAM.text }]}>{t(`price.${k}` as TKey)}</Text>
+              <View style={[s.row, { gap: 4 }]}>
+                <Text style={{ color: FAM.muted }}>₪</Text>
+                <TextInput
+                  value={String(prices[k])}
+                  keyboardType="number-pad"
+                  onChangeText={(v) => { setPrices((p) => ({ ...p, [k]: Number(v.replace(/\D/g, '')) || 0 })); touch(); }}
+                  style={[s.input, { width: 80, textAlign: 'center', paddingVertical: 6 }]}
+                />
+              </View>
+            </View>
+          ))}
+        </Card>
+
+        {dirty ? <Text style={{ color: FAM.warning, fontSize: 13, textAlign: 'center' }}>{t('settings.unsaved')}</Text> : null}
+        {saved && !dirty ? <Text style={{ color: FAM.success, fontSize: 13, textAlign: 'center', fontWeight: '600' }}>{t('settings.saved')}</Text> : null}
+        <Button label={t('settings.save')} onPress={save} disabled={!dirty} />
+        <Button label={t('settings.reset')} kind="secondary" onPress={reset} />
       </ScrollView>
     </Screen>
   );
 }
 
-function Line({ k, v }: { k: string; v: string }) {
+function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  const btn = { width: 32, height: 32, borderRadius: 16, backgroundColor: FAM.bg, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-      <Text style={[s.sub, { flex: 1 }]}>{k}</Text>
-      <Text style={{ fontSize: 13, fontWeight: '600', color: FAM.text, flex: 1, textAlign: 'right' }}>{v}</Text>
+    <View style={[s.row, { justifyContent: 'space-between' }]}>
+      <Text style={[s.sub, { flex: 1, color: FAM.text }]}>{label}</Text>
+      <View style={[s.row, { gap: 8 }]}>
+        <Pressable style={btn} onPress={() => onChange(Math.max(0, value - 1))}><Icon name="minus" size={16} /></Pressable>
+        <Text style={{ minWidth: 28, textAlign: 'center', fontSize: 16, fontWeight: '600', color: FAM.text }}>{value}</Text>
+        <Pressable style={btn} onPress={() => onChange(value + 1)}><Icon name="plus" size={16} /></Pressable>
+      </View>
     </View>
   );
 }
