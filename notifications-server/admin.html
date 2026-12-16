@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>FAM – שליחת התראות</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #dad2dc; margin: 0; padding: 30px; }
+    .box { background: white; max-width: 500px; margin: auto; padding: 25px; border-radius: 16px; }
+    h1 { color: #381240; margin-top: 0; }
+    input, textarea { width: 100%; padding: 10px; margin: 6px 0 14px; border: 1px solid #A8A2BB;
+                      border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+    button { background: #381240; color: white; border: none; padding: 12px; width: 100%;
+             border-radius: 8px; font-size: 16px; cursor: pointer; }
+    .item { border-right: 4px solid #381240; background: #f6f2f7; padding: 10px; margin: 10px 0; border-radius: 6px; }
+    .time { color: #888; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>שליחת התראה לתלמידות</h1>
+    <label>כותרת</label>
+    <input id="title" placeholder="למשל: שינוי שעה">
+    <label>תוכן ההודעה</label>
+    <textarea id="body" rows="3" placeholder="למשל: השיעור של יום שלישי עבר ל-19:00"></textarea>
+    <button onclick="send()">שלחי לכל התלמידות</button>
+
+    <h2>התראות שנשלחו</h2>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    async function load() {
+      const res = await fetch("/notifications");
+      const items = await res.json();
+      document.getElementById("list").innerHTML = items.map(n =>
+        `<div class="item"><b>${n.title}</b><br>${n.body}<div class="time">${n.created_at}</div></div>`
+      ).join("");
+    }
+
+    async function send() {
+      const title = document.getElementById("title").value;
+      const body = document.getElementById("body").value;
+      if (!title || !body) { alert("צריך למלא כותרת ותוכן"); return; }
+      await fetch("/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, body })
+      });
+      document.getElementById("title").value = "";
+      document.getElementById("body").value = "";
+      load();
+    }
+
+    load();
+  </script>
+</body>
+</html>
