@@ -28,9 +28,10 @@ on conflict (id) do nothing;
 
 -- Преподаватели
 insert into public.profiles (id, role, full_name, phone, email, styles) values
-  ('00000000-0000-0000-0000-0000000000c1', 'teacher', 'Tanya',  '+972502001001', 'tanya@famdance.co.il',  'High Heels'),
-  ('00000000-0000-0000-0000-0000000000c2', 'teacher', 'Natali', '+972522001002', 'natali@famdance.co.il', 'Girly Hip-Hop, High Heels, Stretching'),
-  ('00000000-0000-0000-0000-0000000000c3', 'teacher', 'Roman',  '+972542001003', 'roman@famdance.co.il',  'Lady Dance')
+  ('00000000-0000-0000-0000-0000000000c1', 'teacher', 'Tanya',  '+972502001001', 'tanya@famdance.co.il',  'High Heels, Stretching'),
+  ('00000000-0000-0000-0000-0000000000c2', 'teacher', 'Natali', '+972522001002', 'natali@famdance.co.il', 'Girly Hip-Hop'),
+  ('00000000-0000-0000-0000-0000000000c3', 'teacher', 'Vicky',  '+972542001003', 'vicky@famdance.co.il',  'Lady Dance, High Heels'),
+  ('00000000-0000-0000-0000-0000000000c4', 'teacher', 'Valery', '+972532001004', 'valery@famdance.co.il', 'High Heels, Stretching')
 on conflict (id) do nothing;
 
 -- Ученицы
@@ -60,7 +61,7 @@ select * from (values
   ('wed', '21:00', 'Girly Hip-Hop', 'PT', '00000000-0000-0000-0000-0000000000c2', 12),
   ('thu', '19:00', 'High Heels',    'PT', '00000000-0000-0000-0000-0000000000c1', 12),
   ('thu', '20:00', 'Lady Dance',    'BY', '00000000-0000-0000-0000-0000000000c3', 12),
-  ('fri', '10:00', 'Stretching',    'BY', '00000000-0000-0000-0000-0000000000c2', 10)
+  ('fri', '10:00', 'Stretching',    'BY', '00000000-0000-0000-0000-0000000000c4', 10)
 ) v(day, start_time, style, hall_id, teacher_id, capacity)
 where not exists (select 1 from public.class_templates);
 

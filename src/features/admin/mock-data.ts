@@ -27,10 +27,19 @@ export const STYLES = ['High Heels', 'Lady Dance', 'Girly Hip-Hop', 'Stretching'
 export type TeacherId = string;
 export type Teacher = { id: TeacherId; name: string; phone: string; email: string; styles: string; photoUri?: string };
 export const TEACHERS: Teacher[] = [
-  { id: 'tanya', name: 'Tanya', phone: '050-200-1001', email: 'tanya@famdance.co.il', styles: 'High Heels' },
-  { id: 'natali', name: 'Natali', phone: '052-200-1002', email: 'natali@famdance.co.il', styles: 'Girly Hip-Hop, High Heels, Stretching' },
-  { id: 'roman', name: 'Roman', phone: '054-200-1003', email: 'roman@famdance.co.il', styles: 'Lady Dance' },
+  { id: 'tanya', name: 'Tanya', phone: '050-200-1001', email: 'tanya@famdance.co.il', styles: 'High Heels, Stretching' },
+  { id: 'vicky', name: 'Vicky', phone: '054-200-1003', email: 'vicky@famdance.co.il', styles: 'Lady Dance, High Heels' },
+  { id: 'natali', name: 'Natali', phone: '052-200-1002', email: 'natali@famdance.co.il', styles: 'Girly Hip-Hop' },
+  { id: 'valery', name: 'Valery', phone: '053-200-1004', email: 'valery@famdance.co.il', styles: 'High Heels, Stretching' },
 ];
+
+// Фото преподавателей из приложения (по имени). Если админ загрузил своё фото — показывается оно.
+export const TEACHER_PHOTOS: Record<string, number> = {
+  tanya: require('@/assets/images/teachers/tanya.jpg'),
+  vicky: require('@/assets/images/teachers/vicky.jpg'),
+  natali: require('@/assets/images/teachers/natali.jpg'),
+  valery: require('@/assets/images/teachers/valery.jpg'),
+};
 
 export type DayKey = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri';
 
@@ -38,18 +47,18 @@ export type DayKey = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri';
 export type TemplateClass = { id: string; day: DayKey; time: string; style: string; hall: HallId; teacher: TeacherId; capacity: number };
 export const TEMPLATE: TemplateClass[] = [
   { id: 't1', day: 'sun', time: '19:00', style: 'High Heels', hall: 'BY', teacher: 'tanya', capacity: 12 },
-  { id: 't2', day: 'sun', time: '20:00', style: 'Lady Dance', hall: 'PT', teacher: 'roman', capacity: 12 },
+  { id: 't2', day: 'sun', time: '20:00', style: 'Lady Dance', hall: 'PT', teacher: 'vicky', capacity: 12 },
   { id: 't3', day: 'mon', time: '19:00', style: 'Girly Hip-Hop', hall: 'PT', teacher: 'natali', capacity: 12 },
   { id: 't4', day: 'mon', time: '20:00', style: 'High Heels', hall: 'BY', teacher: 'tanya', capacity: 12 },
-  { id: 't5', day: 'tue', time: '19:00', style: 'Lady Dance', hall: 'BY', teacher: 'roman', capacity: 12 },
+  { id: 't5', day: 'tue', time: '19:00', style: 'Lady Dance', hall: 'BY', teacher: 'vicky', capacity: 12 },
   { id: 't6', day: 'tue', time: '20:00', style: 'Girly Hip-Hop', hall: 'PT', teacher: 'natali', capacity: 12 },
-  { id: 't7', day: 'wed', time: '19:00', style: 'Lady Dance', hall: 'PT', teacher: 'roman', capacity: 12 },
+  { id: 't7', day: 'wed', time: '19:00', style: 'Lady Dance', hall: 'PT', teacher: 'vicky', capacity: 12 },
   { id: 't8', day: 'wed', time: '19:00', style: 'High Heels', hall: 'BY', teacher: 'tanya', capacity: 12 },
   { id: 't9', day: 'wed', time: '20:00', style: 'High Heels', hall: 'BY', teacher: 'tanya', capacity: 12 },
   { id: 't10', day: 'wed', time: '21:00', style: 'Girly Hip-Hop', hall: 'PT', teacher: 'natali', capacity: 12 },
   { id: 't11', day: 'thu', time: '19:00', style: 'High Heels', hall: 'PT', teacher: 'tanya', capacity: 12 },
-  { id: 't12', day: 'thu', time: '20:00', style: 'Lady Dance', hall: 'BY', teacher: 'roman', capacity: 12 },
-  { id: 't13', day: 'fri', time: '10:00', style: 'Stretching', hall: 'BY', teacher: 'natali', capacity: 10 },
+  { id: 't12', day: 'thu', time: '20:00', style: 'Lady Dance', hall: 'BY', teacher: 'vicky', capacity: 12 },
+  { id: 't13', day: 'fri', time: '10:00', style: 'Stretching', hall: 'BY', teacher: 'valery', capacity: 10 },
 ];
 
 // ── Эта неделя (class_sessions): конкретные даты, с заменами и отменами
@@ -68,13 +77,13 @@ export type ClassSession = {
   status: SessionStatus;
 };
 export const SESSIONS: ClassSession[] = [
-  { id: 's1', day: 'wed', date: 16, time: '19:00', style: 'Lady Dance', hall: 'PT', teacher: 'roman', booked: 8, capacity: 12, status: 'scheduled' },
-  { id: 's2', day: 'wed', date: 16, time: '19:00', style: 'High Heels', hall: 'BY', teacher: 'natali', replacedTeacher: 'tanya', booked: 8, capacity: 12, status: 'scheduled' },
+  { id: 's1', day: 'wed', date: 16, time: '19:00', style: 'Lady Dance', hall: 'PT', teacher: 'vicky', booked: 8, capacity: 12, status: 'scheduled' },
+  { id: 's2', day: 'wed', date: 16, time: '19:00', style: 'High Heels', hall: 'BY', teacher: 'valery', replacedTeacher: 'tanya', booked: 8, capacity: 12, status: 'scheduled' },
   { id: 's3', day: 'wed', date: 16, time: '20:00', style: 'High Heels', hall: 'BY', teacher: 'tanya', booked: 6, capacity: 12, status: 'scheduled' },
   { id: 's5', day: 'wed', date: 16, time: '21:00', style: 'Girly Hip-Hop', hall: 'PT', teacher: 'natali', booked: 5, capacity: 12, status: 'scheduled' },
   { id: 's6', day: 'thu', date: 17, time: '19:00', style: 'High Heels', hall: 'PT', teacher: 'tanya', booked: 10, capacity: 12, status: 'scheduled' },
-  { id: 's7', day: 'thu', date: 17, time: '20:00', style: 'Lady Dance', hall: 'BY', teacher: 'roman', booked: 4, capacity: 12, status: 'scheduled' },
-  { id: 's8', day: 'fri', date: 18, time: '10:00', style: 'Stretching', hall: 'BY', teacher: 'natali', booked: 7, capacity: 10, status: 'scheduled' },
+  { id: 's7', day: 'thu', date: 17, time: '20:00', style: 'Lady Dance', hall: 'BY', teacher: 'vicky', booked: 4, capacity: 12, status: 'scheduled' },
+  { id: 's8', day: 'fri', date: 18, time: '10:00', style: 'Stretching', hall: 'BY', teacher: 'valery', booked: 7, capacity: 10, status: 'scheduled' },
 ];
 
 // ── Ученицы и их абонементы (memberships)
@@ -139,7 +148,7 @@ export const ATTENDANCE: Record<Period, {
       { style: 'Girly Hip-Hop', hall: 'PT', time: '21:00', rate: 74 },
       { style: 'Lady Dance', hall: 'BY', time: '20:00', rate: 58 },
     ],
-    byTeacher: [{ teacher: 'tanya', lessons: 5 }, { teacher: 'natali', lessons: 4 }, { teacher: 'roman', lessons: 4 }],
+    byTeacher: [{ teacher: 'tanya', lessons: 5 }, { teacher: 'vicky', lessons: 4 }, { teacher: 'natali', lessons: 3 }, { teacher: 'valery', lessons: 2 }],
   },
   month: {
     rate: 79, visits: 196, noShows: 27,
@@ -150,7 +159,7 @@ export const ATTENDANCE: Record<Period, {
       { style: 'Girly Hip-Hop', hall: 'PT', time: '21:00', rate: 71 },
       { style: 'Lady Dance', hall: 'BY', time: '20:00', rate: 55 },
     ],
-    byTeacher: [{ teacher: 'tanya', lessons: 21 }, { teacher: 'natali', lessons: 17 }, { teacher: 'roman', lessons: 16 }],
+    byTeacher: [{ teacher: 'tanya', lessons: 21 }, { teacher: 'vicky', lessons: 16 }, { teacher: 'natali', lessons: 13 }, { teacher: 'valery', lessons: 8 }],
   },
 };
 export const ATTENDANCE_TREND = [72, 78, 81, 84]; // % по последним 4 неделям

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { FAM } from '@/constants/fam';
-import type { Teacher } from '@/features/admin/mock-data';
+import { TEACHER_PHOTOS, type Teacher } from '@/features/admin/mock-data';
 import { NotificationsButton } from '@/features/admin/notifications';
 import { useAdmin } from '@/features/admin/store';
 import { Avatar, Button, Field, Header, Icon, RoundButton, Screen, Sheet, s } from '@/features/admin/ui';
@@ -17,8 +17,9 @@ const EMPTY: Teacher = { id: '', name: '', phone: '', email: '', styles: '' };
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
 
 function TeacherPhoto({ teacher, size = 48 }: { teacher: Teacher; size?: number }) {
-  if (teacher.photoUri) {
-    return <Image source={{ uri: teacher.photoUri }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />;
+  const source = teacher.photoUri ? { uri: teacher.photoUri } : TEACHER_PHOTOS[teacher.name.trim().toLowerCase()];
+  if (source) {
+    return <Image source={source} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />;
   }
   return <Avatar initials={initials(teacher.name)} color={FAM.lilac} size={size} />;
 }
