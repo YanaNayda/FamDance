@@ -25,6 +25,8 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
             <Stack.Screen name="admin" />
+            <Stack.Screen name="student" />
+            <Stack.Screen name="teacher" />
           </Stack>
         </Direction>
       </I18nProvider>
