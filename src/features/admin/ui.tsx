@@ -40,6 +40,7 @@ const ICONS = {
   phone: ['phone', 'call'],
   home: ['house', 'home'],
   bag: ['bag', 'shopping_bag'],
+  card: ['creditcard', 'credit_card'],
 } as const satisfies Record<string, readonly [SFSymbol, string]>;
 export type IconName = keyof typeof ICONS | 'chev';
 

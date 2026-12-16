@@ -11,6 +11,8 @@ export function useFormat() {
     time,
     date: (d: Date) => d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
     dayTime: (d: Date) => `${d.toLocaleDateString(locale, { weekday: 'short' })} ${time(d)}`,
+    month: (d: Date) => d.toLocaleDateString(locale, { month: 'long', year: 'numeric' }),
+    weekday: (d: Date) => d.toLocaleDateString(locale, { weekday: lang === 'he' ? 'narrow' : 'short' }),
     dayHeader: (d: Date) => d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
   };
 }

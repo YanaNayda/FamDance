@@ -44,6 +44,7 @@ export type BooleanRuleKey = { [K in keyof Rules]: Rules[K] extends boolean ? K 
 // Цена абонемента по прайсу ученицы. second — второй стиль (есть активный абонемент на другой стиль).
 export function membershipPrice(p: Prices, veteran: boolean, plan: 4 | 8, second: { firstPlan: 4 | 8 } | null): number {
   if (!second) return veteran ? (plan === 8 ? p.veteran8 : p.veteran4) : plan === 8 ? p.new8 : p.new4;
-  const combo = second.firstPlan === 8 && plan === 8 ? '88' : second.firstPlan === 4 && plan === 4 ? '44' : '84';
+  // 8 занятий вторым стилем — всегда цена «8+8», даже если первый абонемент на 4 (иначе 8 занятий дешевле, чем 4)
+  const combo = plan === 8 ? '88' : second.firstPlan === 4 ? '44' : '84';
   return p[`${veteran ? 'veteran' : 'new'}Second${combo}` as keyof Prices];
 }
