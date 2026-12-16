@@ -11,13 +11,17 @@ import { AppState, Platform } from 'react-native';
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
+// Веб-версию Expo сначала рендерит на сервере (Node.js), где нет window и хранилища браузера.
+// Там сессию не читаем и не сохраняем — иначе сервер Expo падает с "window is not defined".
+const isServer = Platform.OS === 'web' && typeof window === 'undefined';
+
 // Если ключей нет — supabase = null, и админка работает на тестовых данных (демо-режим).
 export const supabase = url && key
   ? createClient(url, key, {
       auth: {
-        storage: AsyncStorage,
-        autoRefreshToken: true,
-        persistSession: true,
+        storage: isServer ? undefined : AsyncStorage,
+        autoRefreshToken: !isServer,
+        persistSession: !isServer,
         detectSessionInUrl: false,
       },
     })
