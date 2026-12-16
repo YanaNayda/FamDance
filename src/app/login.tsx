@@ -49,7 +49,8 @@ export default function Login() {
     done: async (userId) => {
       if (!userId || !entry) return setChecking(false);
       const { data } = await supabase.from('profiles').select('role').eq('id', userId).single();
-      if (data?.role !== ROLE_OF[entry]) {
+      // После регистрации роль уже решила база (приглашённая преподавательница → teacher), не выкидываем
+      if (data?.role !== ROLE_OF[entry] && step !== 'signup') {
         // Signed in through the wrong door: sign out again and say so.
         await supabase.auth.signOut();
         setError(t('auth.wrongEntry', { entry: t(`auth.entries.${entry}`) }));
@@ -75,6 +76,12 @@ export default function Login() {
             <Text style={styles.entryText}>{t(`auth.entryHints.${e}`)}</Text>
           </Pressable>
         ))}
+        <Button
+          label={t('auth.registerNew')}
+          onPress={() => { setEntry('dancer'); go('signup'); }}
+          testID="register-new"
+        />
+        <Muted>{t('auth.registerHint')}</Muted>
         <LanguageSwitch />
       </Screen>
     );
@@ -97,7 +104,7 @@ export default function Login() {
       )}
       {step === 'phone' && <PhoneSignIn flow={flow} entry={entry} />}
       {step === 'email' && <EmailSignIn flow={flow} entry={entry} onForgot={() => go('forgot')} />}
-      {step === 'email' && entry !== 'admin' && (
+      {(step === 'email' || step === 'phone') && entry !== 'admin' && (
         <Button label={t('auth.signUpLink')} variant="ghost" onPress={() => go('signup')} testID="signup-link" />
       )}
       {step === 'signup' && <SignUp flow={flow} onSent={setNotice} onBack={() => go('email')} />}

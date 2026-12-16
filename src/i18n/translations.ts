@@ -104,6 +104,7 @@ const dict = {
   'settings.rules': { en: 'Studio rules', ru: 'Правила студии', he: 'כללי הסטודיו' },
   'settings.prices': { en: 'Prices, ₪', ru: 'Цены, ₪', he: 'מחירים, ₪' },
   'settings.save': { en: 'Save changes', ru: 'Сохранить', he: 'שמירה' },
+  'settings.viewAs': { en: 'View the app as', ru: 'Посмотреть приложение как', he: 'לצפות באפליקציה בתור' },
   'settings.saved': { en: 'Saved ✓', ru: 'Сохранено ✓', he: 'נשמר ✓' },
   'settings.unsaved': { en: 'Unsaved changes', ru: 'Есть несохранённые изменения', he: 'יש שינויים שלא נשמרו' },
   'settings.reset': { en: 'Reset to defaults', ru: 'Вернуть по умолчанию', he: 'איפוס לברירת מחדל' },

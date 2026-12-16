@@ -69,6 +69,7 @@ const en = {
   weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   auth: {
     byPhone: 'SMS code', byEmail: 'Email & password', email: 'Email', password: 'Password',
+    registerNew: 'New student? Register', registerHint: 'Teachers: register with the email the studio added you with.',
     signUp: 'Create account', signUpLink: 'New here? Create an account with email', haveAccount: 'I already have an account',
     checkEmail: 'Almost done: open the link we sent to {{email}}, then sign in.',
     signIn: 'Sign in', forgot: 'Forgot your password?', codeSentTo: 'We sent a code to {{phone}}',
@@ -215,6 +216,7 @@ const ru: Resource = {
   weekdays: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
   auth: {
     byPhone: 'Код по SMS', byEmail: 'Email и пароль', email: 'Email', password: 'Пароль',
+    registerNew: 'Впервые у нас? Регистрация', registerHint: 'Преподавателям: регистрируйтесь с email, который указала студия.',
     signUp: 'Создать аккаунт', signUpLink: 'Впервые у нас? Создайте аккаунт по email', haveAccount: 'У меня уже есть аккаунт',
     checkEmail: 'Почти готово: откройте ссылку из письма на {{email}}, потом войдите.',
     signIn: 'Войти', forgot: 'Забыли пароль?', codeSentTo: 'Мы отправили код на {{phone}}',

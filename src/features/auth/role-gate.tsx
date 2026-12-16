@@ -15,6 +15,7 @@ export function RoleGate({ role, children }: { role: Role; children: ReactNode }
     return <View style={{ flex: 1, backgroundColor: FAM.bg, justifyContent: 'center' }}><ActivityIndicator color={FAM.primary} /></View>;
   }
   if (!session) return <Redirect href="/login" />;
-  if (profile?.role !== role) return <Redirect href="/" />;
+  // Админ может открыть любой раздел («посмотреть как преподаватель / ученица»)
+  if (profile?.role !== role && profile?.role !== 'admin') return <Redirect href="/" />;
   return <>{children}</>;
 }

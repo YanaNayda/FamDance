@@ -3,7 +3,7 @@
 //    иначе раздел по роли из profiles.role (admin / teacher / student).
 //  • Ключей нет (демо) → ручной выбор роли, всё на тестовых данных.
 import { Link, Redirect, type Href } from 'expo-router';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FAM } from '@/constants/fam';
@@ -39,7 +39,7 @@ function RolePicker() {
   const { t } = useI18n();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: FAM.bg, padding: 24, justifyContent: 'center', gap: 12 }}>
-      <Text style={{ fontSize: 32, fontWeight: '700', color: FAM.primary, textAlign: 'center' }}>FAM Dance</Text>
+      <Image source={require('@/assets/images/brand/fam-logo.png')} style={{ width: 180, height: 163, alignSelf: 'center' }} resizeMode="contain" />
       <Text style={{ fontSize: 14, color: FAM.muted, textAlign: 'center', marginBottom: 16 }}>{t('role.title')}</Text>
 
       {ROLES.map(({ href, label }) => (

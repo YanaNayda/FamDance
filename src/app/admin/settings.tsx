@@ -1,5 +1,6 @@
 // A08 Настройки: язык, кто администратор, правила и цены студии.
 // Правила и цены можно менять; «Сохранить» записывает их на устройство (потом — в Supabase).
+import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 
@@ -21,6 +22,7 @@ const PRICE_KEYS = Object.keys(DEFAULT_PRICES) as (keyof Prices)[];
 export default function AdminSettings() {
   const { t } = useI18n();
   const admin = useAdmin();
+  const { mode, signOut } = admin;
   const [rules, setRules] = useState<Rules>(admin.rules);
   const [prices, setPrices] = useState<Prices>(admin.prices);
   const [profile, setProfile] = useState<Profile>(admin.profile);
@@ -107,6 +109,14 @@ export default function AdminSettings() {
         {saved && !dirty ? <Text style={{ color: FAM.success, fontSize: 13, textAlign: 'center', fontWeight: '600' }}>{t('settings.saved')}</Text> : null}
         <Button label={t('settings.save')} onPress={save} disabled={!dirty} />
         <Button label={t('settings.reset')} kind="secondary" onPress={reset} />
+
+        {/* Админ может открыть разделы других ролей — посмотреть, что видят преподаватель и ученица */}
+        <Text style={s.section}>{t('settings.viewAs')}</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flex: 1 }}><Button label={t('role.teacher')} kind="secondary" onPress={() => router.push('/teacher' as Href)} /></View>
+          <View style={{ flex: 1 }}><Button label={t('role.student')} kind="secondary" onPress={() => router.push('/student' as Href)} /></View>
+        </View>
+        {mode === 'live' ? <Button label={t('auth.signOut')} kind="secondary" onPress={signOut} /> : null}
       </ScrollView>
     </Screen>
   );

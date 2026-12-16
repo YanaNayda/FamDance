@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { colors, radius, space } from '@/features/auth/theme';
@@ -123,9 +123,9 @@ export function LanguageSwitch() {
 export function Brand() {
   return (
     <View style={styles.brand}>
-      <View style={styles.hexagon}><Text style={styles.hexF}>F</Text></View>
-      <Text style={styles.brandName}>FAM</Text>
-      <Text style={styles.brandSub}>dance studio</Text>
+      {/* Логотип студии (brandmark-design.pdf → assets/images/brand) */}
+      <Image source={require('@/assets/images/brand/fam-logo.png')} style={styles.logo} resizeMode="contain"
+        accessibilityRole="image" accessibilityLabel="FAM dance studio" />
     </View>
   );
 }
@@ -155,8 +155,5 @@ const styles = StyleSheet.create({
   chipTextActive: { color: colors.white, fontWeight: '600' },
   banner: { borderWidth: 1, borderRadius: radius, padding: space(3), backgroundColor: colors.white },
   brand: { alignItems: 'center', gap: space(1), marginVertical: space(6) },
-  hexagon: { width: 56, height: 56, borderRadius: 14, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '45deg' }] },
-  hexF: { color: colors.primary, fontSize: 24, fontWeight: '300', transform: [{ rotate: '-45deg' }] },
-  brandName: { fontSize: 56, letterSpacing: 6, fontWeight: '300', color: colors.primary },
-  brandSub: { fontSize: 20, color: colors.accent, letterSpacing: 1 },
+  logo: { width: 200, height: 181 },
 });
