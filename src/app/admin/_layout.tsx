@@ -1,11 +1,12 @@
 // Вкладки администратора: Обзор · Расписание · Ученицы · Преподаватели · Отчёты · Настройки.
 // JS-вкладки (expo-router/js-tabs) — одинаково работают на телефоне и в браузере.
 // AdminProvider — общее состояние админки для всех вкладок.
-// Проверку роли (только admin) добавим с входом через Supabase: <Stack.Protected guard={role === 'admin'}>.
+// AdminGate — вход через Supabase; данные защищает RLS в базе.
 import { Tabs } from 'expo-router/js-tabs';
 import type { ColorValue } from 'react-native';
 
 import { FAM } from '@/constants/fam';
+import { AdminGate } from '@/features/admin/admin-gate';
 import { AdminProvider } from '@/features/admin/store';
 import { Icon, type IconName } from '@/features/admin/ui';
 import { useI18n } from '@/i18n';
@@ -19,6 +20,7 @@ export default function AdminTabs() {
   const { t } = useI18n();
   return (
     <AdminProvider>
+      <AdminGate>
       <Tabs
         screenOptions={{
           headerShown: false,
@@ -34,6 +36,7 @@ export default function AdminTabs() {
         <Tabs.Screen name="reports" options={{ title: t('tabs.reports'), tabBarIcon: icon('chart') }} />
         <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: icon('sliders') }} />
       </Tabs>
+      </AdminGate>
     </AdminProvider>
   );
 }

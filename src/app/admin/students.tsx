@@ -5,7 +5,9 @@ import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 
 import { FAM } from '@/constants/fam';
 import { NotificationsButton } from '@/features/admin/notifications';
+import { hasNoMembership, isExpiring } from '@/features/admin/mock-data';
 import { useAdmin } from '@/features/admin/store';
+import { StudentCard, studentSummary } from '@/features/admin/student-card';
 import { Avatar, Badge, Chip, Header, Icon, Screen, s } from '@/features/admin/ui';
 import { useI18n } from '@/i18n';
 
@@ -13,7 +15,8 @@ type Filter = 'all' | 'expiring' | 'none';
 
 export default function AdminStudents() {
   const { t, pick } = useI18n();
-  const { students, remind } = useAdmin();
+  const { students, remind, hallColor } = useAdmin();
+  const [openId, setOpenId] = useState<string | null>(null);
   const params = useLocalSearchParams<{ filter?: Filter }>();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>(params.filter ?? 'all');
@@ -30,8 +33,8 @@ export default function AdminStudents() {
     const needle = q.trim().toLowerCase();
     const digits = needle.replace(/\D/g, '');
     return students.filter((x) => {
-      if (filter === 'expiring' && !x.expiring) return false;
-      if (filter === 'none' && !x.noMembership) return false;
+      if (filter === 'expiring' && !isExpiring(x)) return false;
+      if (filter === 'none' && !hasNoMembership(x)) return false;
       if (!needle) return true;
       const names = Object.values(x.name).join(' ').toLowerCase();
       return names.includes(needle) || (digits.length > 0 && x.phone.replace(/\D/g, '').includes(digits));
@@ -42,7 +45,7 @@ export default function AdminStudents() {
     <Screen>
       <Header
         title={t('tabs.students')}
-        over={t('students.summary', { total: students.length, active: students.filter((x) => !x.noMembership).length })}
+        over={t('students.summary', { total: students.length, active: students.filter((x) => !hasNoMembership(x)).length })}
         right={<NotificationsButton />}
       />
       <FlatList
@@ -69,14 +72,16 @@ export default function AdminStudents() {
           </View>
         }
         ListEmptyComponent={<Text style={[s.sub, { textAlign: 'center', marginTop: 24 }]}>{t('students.empty')}</Text>}
-        renderItem={({ item }) => (
-          <View style={s.listItem}>
-            <Avatar initials={item.initials} color={item.hall === 'BY' ? FAM.hallBY : FAM.lilac} />
+        renderItem={({ item }) => {
+          const sum = studentSummary(item, t);
+          return (
+          <Pressable onPress={() => setOpenId(item.id)} style={({ pressed }) => [s.listItem, pressed && { opacity: 0.7 }]}>
+            <Avatar initials={item.initials} color={hallColor(item.hall)} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontSize: 15, fontWeight: '500', color: FAM.text }}>{pick(item.name)}</Text>
-              <Text style={[s.sub, { fontSize: 12 }]}>{pick(item.info)}</Text>
+              <Text style={[s.sub, { fontSize: 12 }]}>{sum.info}</Text>
             </View>
-            {item.expiring ? (
+            {isExpiring(item) && !item.freezeRequest ? (
               reminded[item.id] ? (
                 <Badge label={t('common.done')} tone="success" />
               ) : (
@@ -86,13 +91,15 @@ export default function AdminStudents() {
                   <Text style={{ color: FAM.white, fontSize: 12, fontWeight: '600' }}>{t('expiring.remind')}</Text>
                 </Pressable>
               )
-            ) : item.badge ? (
-              <Badge label={t(item.badge.key)} tone={item.badge.tone} />
+            ) : sum.badge ? (
+              <Badge label={sum.badge.label} tone={sum.badge.tone} />
             ) : null}
             <Icon name="chev" color={FAM.muted} size={18} />
-          </View>
-        )}
+          </Pressable>
+          );
+        }}
       />
+      {openId ? <StudentCard studentId={openId} onClose={() => setOpenId(null)} /> : null}
     </Screen>
   );
 }

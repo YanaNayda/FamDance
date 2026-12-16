@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { FAM } from '@/constants/fam';
-import { TEMPLATE, type Teacher } from '@/features/admin/mock-data';
+import type { Teacher } from '@/features/admin/mock-data';
 import { NotificationsButton } from '@/features/admin/notifications';
 import { useAdmin } from '@/features/admin/store';
 import { Avatar, Button, Field, Header, Icon, RoundButton, Screen, Sheet, s } from '@/features/admin/ui';
@@ -25,7 +25,7 @@ function TeacherPhoto({ teacher, size = 48 }: { teacher: Teacher; size?: number 
 
 export default function AdminTeachers() {
   const { t } = useI18n();
-  const { teachers } = useAdmin();
+  const { teachers, template } = useAdmin();
   const [editing, setEditing] = useState<Teacher | null>(null);
 
   return (
@@ -40,7 +40,7 @@ export default function AdminTeachers() {
       />
       <ScrollView contentContainerStyle={s.content}>
         {teachers.map((x) => {
-          const classes = TEMPLATE.filter((c) => c.teacher === x.id).length;
+          const classes = template.filter((c) => c.teacher === x.id).length;
           return (
             <Pressable key={x.id} onPress={() => setEditing(x)} style={({ pressed }) => [s.listItem, { paddingVertical: 12 }, pressed && { opacity: 0.7 }]}>
               <TeacherPhoto teacher={x} />

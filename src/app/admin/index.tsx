@@ -1,25 +1,27 @@
-// A01 Обзор: кто вошёл, выручка, цифры дня и «Требует внимания» — каждый пункт открывается.
+// A01 Обзор: кто вошёл, выручка по залам, цифры дня, «Требует внимания» и сообщение ученицам.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { FAM, type FamColor } from '@/constants/fam';
-import { FREEZE_STUDENT_ID, OVERVIEW, SMS_TODAY, UNMARKED_CLASS } from '@/features/admin/mock-data';
+import { activeMembership, isExpiring, OVERVIEW, UNMARKED_CLASS, type HallId } from '@/features/admin/mock-data';
 import { NotificationsButton } from '@/features/admin/notifications';
 import { useAdmin } from '@/features/admin/store';
-import { Avatar, Badge, Button, Card, Header, Icon, RoundButton, Screen, Sheet, s, type IconName } from '@/features/admin/ui';
+import { StudentCard } from '@/features/admin/student-card';
+import { Avatar, Badge, Button, Card, Chip, Header, Icon, RoundButton, Screen, Sheet, s, type IconName } from '@/features/admin/ui';
 import { useI18n } from '@/i18n';
 
 const shekel = (n: number) => '₪' + n.toLocaleString('en-US');
-type Open = 'freeze' | 'unmarked' | 'sms' | null;
+type Open = 'freeze' | 'unmarked' | 'announce' | null;
 
 export default function AdminOverview() {
   const { t, pick } = useI18n();
-  const { profile, students, resolved } = useAdmin();
+  const { profile, students, resolved, halls, revenueByHall, sessions } = useAdmin();
   const [open, setOpen] = useState<Open>(null);
-  const o = OVERVIEW;
-  const freezeStudent = students.find((x) => x.id === FREEZE_STUDENT_ID)!;
-  const expiringCount = students.filter((x) => x.expiring).length;
+  const freezeStudent = students.find((x) => x.freezeRequest);
+  const expiringCount = students.filter(isExpiring).length;
+  const activeCount = students.filter((x) => activeMembership(x)).length;
+  const total = halls.reduce((sum, h) => sum + (revenueByHall[h.id] ?? 0), 0);
 
   return (
     <Screen>
@@ -32,34 +34,43 @@ export default function AdminOverview() {
         </>}
       />
       <ScrollView contentContainerStyle={s.content}>
-        {/* Выручка */}
         <View style={{ backgroundColor: FAM.primary, borderRadius: 22, padding: 18, gap: 8 }}>
           <Text style={{ fontSize: 11, fontWeight: '600', color: FAM.lilac }}>{t('overview.revenue')}</Text>
-          <Text style={{ fontSize: 34, fontWeight: '700', color: FAM.white }}>{shekel(o.revenue.total)}</Text>
-          <View style={s.row}>
-            <HallRevenue color={FAM.hallBY} name={t('hall.BY')} value={shekel(o.revenue.BY)} />
-            <HallRevenue color={FAM.hallPT} name={t('hall.PT')} value={shekel(o.revenue.PT)} />
+          <Text style={{ fontSize: 34, fontWeight: '700', color: FAM.white }}>{shekel(total)}</Text>
+          <View style={[s.row, { flexWrap: 'wrap' }]}>
+            {halls.map((h) => (
+              <View key={h.id} style={{ flex: 1, minWidth: 120, gap: 2 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: h.color }} />
+                  <Text style={{ fontSize: 12, color: FAM.lilac }}>{pick(h.name)}</Text>
+                </View>
+                <Text style={{ fontSize: 16, fontWeight: '600', color: FAM.white }}>{shekel(revenueByHall[h.id] ?? 0)}</Text>
+              </View>
+            ))}
           </View>
         </View>
 
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Kpi value={o.activeMemberships} label={t('overview.activeMemberships')} />
-          <Kpi value={o.classesToday} label={t('overview.classesToday')} />
-          <Kpi value={o.bookedToday} label={t('overview.bookedToday')} />
+          <Kpi value={activeCount} label={t('overview.activeMemberships')} />
+          <Kpi value={sessions.filter((x) => x.date === new Date().getDate() && x.status !== 'cancelled').length || OVERVIEW.classesToday} label={t('overview.classesToday')} />
+          <Kpi value={sessions.filter((x) => x.date === new Date().getDate()).reduce((n, x) => n + x.booked, 0) || OVERVIEW.bookedToday} label={t('overview.bookedToday')} />
         </View>
 
+        <Button label={t('announce.button')} kind="secondary" onPress={() => setOpen('announce')} />
+
         <Text style={s.section}>{t('overview.attention')}</Text>
-        {!resolved.freeze && (
+        {freezeStudent?.freezeRequest ? (
           <AlertRow icon="snow" tone="primary" text={t('alert.freeze', { name: pick(freezeStudent.name) })} action={t('alert.review')} onPress={() => setOpen('freeze')} />
-        )}
-        <AlertRow icon="clock" tone="warning" text={t('alert.expiring', { n: expiringCount })} onPress={() => router.push({ pathname: '/admin/students', params: { filter: 'expiring' } })} />
-        {!resolved.unmarked && <AlertRow icon="alert" tone="danger" text={t('alert.unmarked')} onPress={() => setOpen('unmarked')} />}
-        {!resolved.sms && <AlertRow icon="send" tone="success" text={t('alert.sms')} onPress={() => setOpen('sms')} />}
+        ) : null}
+        {expiringCount > 0 ? (
+          <AlertRow icon="clock" tone="warning" text={t('alert.expiring', { n: expiringCount })} onPress={() => router.push({ pathname: '/admin/students', params: { filter: 'expiring' } })} />
+        ) : null}
+        {!resolved.unmarked ? <AlertRow icon="alert" tone="danger" text={t('alert.unmarked')} onPress={() => setOpen('unmarked')} /> : null}
       </ScrollView>
 
-      <FreezeSheet visible={open === 'freeze'} onClose={() => setOpen(null)} />
+      {open === 'freeze' && freezeStudent ? <FreezeSheet studentId={freezeStudent.id} onClose={() => setOpen(null)} /> : null}
       <UnmarkedSheet visible={open === 'unmarked'} onClose={() => setOpen(null)} />
-      <SmsSheet visible={open === 'sms'} onClose={() => setOpen(null)} />
+      <AnnounceSheet visible={open === 'announce'} onClose={() => setOpen(null)} />
     </Screen>
   );
 }
@@ -76,17 +87,29 @@ function AlertRow({ icon, tone, text, action, onPress }: { icon: IconName; tone:
   );
 }
 
-// Запрос на заморозку: одобрить / отклонить
-function FreezeSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+// Запрос на заморозку: детали из абонемента + одобрить / отклонить
+function FreezeSheet({ studentId, onClose }: { studentId: string; onClose: () => void }) {
   const { t, pick } = useI18n();
-  const { students, resolveFreeze } = useAdmin();
-  const st = students.find((x) => x.id === FREEZE_STUDENT_ID)!;
-  const decide = (ok: boolean) => { resolveFreeze(ok, pick(st.name)); onClose(); };
+  const { students, resolveFreeze, rules, hallName } = useAdmin();
+  const [card, setCard] = useState(false);
+  const st = students.find((x) => x.id === studentId)!;
+  const m = st.memberships.find((x) => x.id === st.freezeRequest?.membershipId) ?? st.memberships[0];
+  const req = st.freezeRequest;
+  const decide = (ok: boolean) => { resolveFreeze(st.id, ok, pick(st.name)); onClose(); };
+  if (card) return <StudentCard studentId={st.id} onClose={onClose} />;
   return (
-    <Sheet visible={visible} onClose={onClose} title={t('freeze.title')} sub={`${pick(st.name)} · ${st.phone}`}>
-      <Card><Text style={{ fontSize: 14, color: FAM.text, lineHeight: 21 }}>{t('freeze.details')}</Text></Card>
-      <Button label={t('freeze.approve')} onPress={() => decide(true)} />
+    <Sheet visible onClose={onClose} title={t('freeze.title')} sub={`${pick(st.name)} · ${st.phone}`}>
+      <Card>
+        {m ? <Text style={{ fontSize: 15, fontWeight: '600', color: FAM.text }}>{m.style} · {m.plan} · {pick(hallName(m.hall))}</Text> : null}
+        {m ? <Text style={s.sub}>{t('student.left', { n: m.lessonsLeft })} · {t('card.validity', { n: m.daysLeft })}</Text> : null}
+        {req ? <Text style={{ fontSize: 14, color: FAM.text }}>{t('freeze.request', { n: Math.min(req.days, rules.freezeMaxDays), reason: t(`freeze.reason.${req.reason}`) })}</Text> : null}
+        {m && m.plan !== 4 ? <Text style={{ color: FAM.danger, fontSize: 12 }}>{t('card.freezeOnly4')}</Text> : null}
+      </Card>
+      <Button label={t('freeze.approve')} onPress={() => decide(true)} disabled={!!m && m.plan !== 4} />
       <Button label={t('freeze.decline')} kind="secondary" onPress={() => decide(false)} />
+      <Pressable onPress={() => setCard(true)} style={{ alignItems: 'center', paddingVertical: 4 }}>
+        <Text style={{ color: FAM.primary, fontWeight: '600' }}>{pick(st.name)} →</Text>
+      </Pressable>
     </Sheet>
   );
 }
@@ -94,9 +117,9 @@ function FreezeSheet({ visible, onClose }: { visible: boolean; onClose: () => vo
 // Неотмеченное занятие: пришла / не пришла
 function UnmarkedSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t, pick } = useI18n();
-  const { students, saveAttendance } = useAdmin();
+  const { students, saveAttendance, hallColor } = useAdmin();
   const [came, setCame] = useState<Record<string, boolean>>(() => Object.fromEntries(UNMARKED_CLASS.studentIds.map((id) => [id, true])));
-  const list = UNMARKED_CLASS.studentIds.map((id) => students.find((x) => x.id === id)!).filter(Boolean);
+  const list = UNMARKED_CLASS.studentIds.map((id) => students.find((x) => x.id === id)).filter((x) => !!x);
   const save = () => { saveAttendance(UNMARKED_CLASS.label, Object.values(came).filter(Boolean).length); onClose(); };
   return (
     <Sheet visible={visible} onClose={onClose} title={t('mark.title')} sub={UNMARKED_CLASS.label}>
@@ -104,7 +127,7 @@ function UnmarkedSheet({ visible, onClose }: { visible: boolean; onClose: () => 
         const yes = came[st.id];
         return (
           <Pressable key={st.id} onPress={() => setCame((c) => ({ ...c, [st.id]: !c[st.id] }))} style={[s.listItem, { backgroundColor: FAM.bg }]}>
-            <Avatar initials={st.initials} color={st.hall === 'BY' ? FAM.hallBY : FAM.lilac} size={34} />
+            <Avatar initials={st.initials} color={hallColor(st.hall)} size={34} />
             <Text style={{ flex: 1, fontSize: 15, color: FAM.text }}>{pick(st.name)}</Text>
             <Badge label={yes ? t('mark.came') : t('mark.missed')} tone={yes ? 'success' : 'danger'} />
           </Pressable>
@@ -115,40 +138,24 @@ function UnmarkedSheet({ visible, onClose }: { visible: boolean; onClose: () => 
   );
 }
 
-// Авто-SMS: кому уйдёт сегодня
-function SmsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+// Сообщение ученицам: всем или ученицам одного зала → push
+function AnnounceSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t, pick } = useI18n();
-  const { students, sendSms } = useAdmin();
-  const send = () => { sendSms(SMS_TODAY.length); onClose(); };
+  const { students, halls, announce } = useAdmin();
+  const [to, setTo] = useState<HallId | 'all'>('all');
+  const [text, setText] = useState('');
+  const count = students.filter((x) => to === 'all' || x.hall === to).length;
+  const send = () => { announce(to, text.trim(), count); setText(''); onClose(); };
   return (
-    <Sheet visible={visible} onClose={onClose} title={t('sms.title')}>
-      {SMS_TODAY.map(({ studentId, kind }) => {
-        const st = students.find((x) => x.id === studentId)!;
-        return (
-          <View key={studentId} style={[s.listItem, { backgroundColor: FAM.bg }]}>
-            <Avatar initials={st.initials} color={st.hall === 'BY' ? FAM.hallBY : FAM.lilac} size={34} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 15, color: FAM.text }}>{pick(st.name)}</Text>
-              <Text style={[s.sub, { fontSize: 12 }]}>{st.phone}</Text>
-            </View>
-            <Badge label={kind === 'birthday' ? t('sms.birthday') : t('sms.miss')} tone={kind === 'birthday' ? 'success' : 'primary'} />
-          </View>
-        );
-      })}
-      <Button label={t('sms.send')} onPress={send} />
-    </Sheet>
-  );
-}
-
-function HallRevenue({ color, name, value }: { color: string; name: string; value: string }) {
-  return (
-    <View style={{ flex: 1, gap: 2 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
-        <Text style={{ fontSize: 12, color: FAM.lilac }}>{name}</Text>
+    <Sheet visible={visible} onClose={onClose} title={t('announce.button')}>
+      <Text style={[s.sub, { fontSize: 12 }]}>{t('announce.to')}</Text>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        <Chip label={t('common.all')} active={to === 'all'} onPress={() => setTo('all')} />
+        {halls.map((h) => <Chip key={h.id} label={pick(h.name)} dot={h.color} active={to === h.id} onPress={() => setTo(h.id)} />)}
       </View>
-      <Text style={{ fontSize: 16, fontWeight: '600', color: FAM.white }}>{value}</Text>
-    </View>
+      <TextInput value={text} onChangeText={setText} placeholder={t('announce.placeholder')} placeholderTextColor={FAM.lilac} multiline style={[s.input, { minHeight: 90, textAlignVertical: 'top' }]} />
+      <Button label={t('announce.send', { n: count })} onPress={send} disabled={!text.trim()} />
+    </Sheet>
   );
 }
 

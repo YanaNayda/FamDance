@@ -13,8 +13,9 @@ import { useI18n } from '@/i18n';
 const rateColor = (r: number) => (r >= 85 ? FAM.success : r >= 70 ? FAM.primary : FAM.warning);
 
 export default function AdminReports() {
-  const { t } = useI18n();
-  const { teacherName } = useAdmin();
+  const { t, pick } = useI18n();
+  const { teacherName, hallName, halls, businesses, revenueByHall } = useAdmin();
+  const maxRevenue = Math.max(1, ...halls.map((h) => revenueByHall[h.id] ?? 0));
   const [period, setPeriod] = useState<Period>('week');
   const d = ATTENDANCE[period];
   const maxLessons = Math.max(...d.byTeacher.map((x) => x.lessons));
@@ -24,6 +25,25 @@ export default function AdminReports() {
       <Header title={t('reports.title')} over={t('tabs.reports')} right={<NotificationsButton />} />
       <ScrollView contentContainerStyle={s.content}>
         <Segmented value={period} onChange={setPeriod} options={[{ key: 'week', label: t('reports.week') }, { key: 'month', label: t('reports.month') }]} />
+
+        {/* Выручка по залам за месяц — у каждого зала свой бизнес */}
+        <Text style={s.section}>{t('reports.revenue')}</Text>
+        <Card>
+          {halls.map((h) => {
+            const v = revenueByHall[h.id] ?? 0;
+            return (
+              <View key={h.id} style={{ gap: 6 }}>
+                <View style={[s.row, { justifyContent: 'space-between' }]}>
+                  <Text style={{ flex: 1, fontSize: 13, color: FAM.text }}>
+                    {pick(h.name)} · {businesses.find((b) => b.id === h.business)?.name ?? '—'}
+                  </Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: FAM.text }}>₪{v.toLocaleString('en-US')}</Text>
+                </View>
+                <Bar value={v} max={maxRevenue} color={h.color} />
+              </View>
+            );
+          })}
+        </Card>
 
         {/* Итоги */}
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -52,7 +72,7 @@ export default function AdminReports() {
           {d.byClass.map((c) => (
             <View key={`${c.style}${c.hall}${c.time}`} style={{ gap: 6 }}>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
-                <Text style={{ flex: 1, fontSize: 13, color: FAM.text }}>{c.style} · {t(`hall.${c.hall}`)} · {c.time}</Text>
+                <Text style={{ flex: 1, fontSize: 13, color: FAM.text }}>{c.style} · {pick(hallName(c.hall))} · {c.time}</Text>
                 <Text style={{ fontSize: 13, fontWeight: '700', color: rateColor(c.rate) }}>{c.rate}%</Text>
               </View>
               <Bar value={c.rate} max={100} color={rateColor(c.rate)} />

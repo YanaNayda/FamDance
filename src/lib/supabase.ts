@@ -1,0 +1,32 @@
+// Один общий клиент Supabase на всё приложение (админ, преподаватель, ученица).
+// Ключи берутся из .env.local (EXPO_PUBLIC_… попадают в приложение). Publishable-ключ можно держать в приложении:
+// защищает данные не он, а правила RLS в базе (supabase/schema.sql).
+// Secret/service_role ключ и пароль базы в приложение НЕ кладём никогда.
+//
+// Сессию храним в AsyncStorage: работает и на телефоне, и в браузере (expo start --web).
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createClient } from '@supabase/supabase-js';
+import { AppState, Platform } from 'react-native';
+
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+// Если ключей нет — supabase = null, и админка работает на тестовых данных (демо-режим).
+export const supabase = url && key
+  ? createClient(url, key, {
+      auth: {
+        storage: AsyncStorage,
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: false,
+      },
+    })
+  : null;
+
+// На телефоне обновляем токен только когда приложение открыто (рекомендация Expo)
+if (supabase && Platform.OS !== 'web') {
+  AppState.addEventListener('change', (state) => {
+    if (state === 'active') supabase.auth.startAutoRefresh();
+    else supabase.auth.stopAutoRefresh();
+  });
+}

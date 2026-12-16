@@ -7,15 +7,15 @@ import { FAM } from '@/constants/fam';
 import { DEFAULT_PRICES, DEFAULT_RULES, type BooleanRuleKey, type NumericRuleKey, type Prices, type Rules } from '@/constants/studio-rules';
 import { LanguageSwitcher } from '@/features/admin/language-switcher';
 import { useAdmin, type Profile } from '@/features/admin/store';
-import { Button, Card, Field, Header, Icon, Screen, s } from '@/features/admin/ui';
+import { Button, Card, Chip, Field, Header, Icon, Screen, s } from '@/features/admin/ui';
 import { useI18n } from '@/i18n';
 import type { TKey } from '@/i18n/translations';
 
 const NUMERIC_RULES: NumericRuleKey[] = [
   'membershipDays', 'activationMaxDays', 'cancelBeforeHours', 'bookingClosesHours',
-  'bonusStreak', 'freezeMaxDays', 'studioCancelBonusLessons', 'studioCancelExtendDays',
+  'bonusStreak', 'freezeMaxDays', 'studioCancelBonusLessons', 'studioCancelExtendDays', 'defaultCapacity',
 ];
-const BOOLEAN_RULES: BooleanRuleKey[] = ['teacherReplacementCounts', 'unmarkedBookingIsCharged', 'refundsAllowed'];
+const BOOLEAN_RULES: BooleanRuleKey[] = ['teacherReplacementCounts', 'unmarkedBookingIsCharged', 'trialOncePerStudent', 'allowPrepurchase', 'refundsAllowed'];
 const PRICE_KEYS = Object.keys(DEFAULT_PRICES) as (keyof Prices)[];
 
 export default function AdminSettings() {
@@ -79,6 +79,8 @@ export default function AdminSettings() {
           ))}
         </Card>
 
+        <Text style={[s.sub, { fontSize: 12 }]}>{t('rule.note')}</Text>
+
         {/* Цены */}
         <Text style={[s.section, { marginTop: 8 }]}>{t('settings.prices')}</Text>
         <Card>
@@ -97,6 +99,9 @@ export default function AdminSettings() {
             </View>
           ))}
         </Card>
+
+        {/* Залы, бизнесы, стили — сохраняются сразу */}
+        <HallsAndStyles />
 
         {dirty ? <Text style={{ color: FAM.warning, fontSize: 13, textAlign: 'center' }}>{t('settings.unsaved')}</Text> : null}
         {saved && !dirty ? <Text style={{ color: FAM.success, fontSize: 13, textAlign: 'center', fontWeight: '600' }}>{t('settings.saved')}</Text> : null}
@@ -118,5 +123,62 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
         <Pressable style={btn} onPress={() => onChange(value + 1)}><Icon name="plus" size={16} /></Pressable>
       </View>
     </View>
+  );
+}
+
+// Залы (каждый привязан к одному бизнесу — отдельный счёт Grow), бизнесы и стили
+function HallsAndStyles() {
+  const { t, pick } = useI18n();
+  const { halls, businesses, styles, addHall, removeHall, setHallBusiness, renameBusiness, addStyle, removeStyle } = useAdmin();
+  const [hallName, setHallName] = useState('');
+  const [styleName, setStyleName] = useState('');
+  return (
+    <>
+      <Text style={[s.section, { marginTop: 8 }]}>{t('settings.businesses')}</Text>
+      <Card>
+        {businesses.map((b) => (
+          <Field key={b.id} label={t('settings.business')} value={b.name} onChangeText={(v) => renameBusiness(b.id, v)} />
+        ))}
+      </Card>
+
+      <Text style={[s.section, { marginTop: 8 }]}>{t('settings.halls')}</Text>
+      <Text style={[s.sub, { fontSize: 12 }]}>{t('settings.hallsHint')}</Text>
+      <Card>
+        {halls.map((h) => (
+          <View key={h.id} style={{ gap: 6 }}>
+            <View style={[s.row, { justifyContent: 'space-between' }]}>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: h.color }} />
+              <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: FAM.text }}>{pick(h.name)}</Text>
+              <Pressable onPress={() => removeHall(h.id)} hitSlop={8}><Icon name="trash" size={18} color={FAM.danger} /></Pressable>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              {businesses.map((b) => <Chip key={b.id} label={b.name} active={h.business === b.id} onPress={() => setHallBusiness(h.id, b.id)} />)}
+            </View>
+          </View>
+        ))}
+        <View style={[s.row, { gap: 8 }]}>
+          <TextInput value={hallName} onChangeText={setHallName} placeholder={t('settings.hallName')} placeholderTextColor={FAM.lilac} style={[s.input, { flex: 1 }]} />
+          <Button label={t('settings.addStyle')} kind="secondary" disabled={!hallName.trim()}
+            onPress={() => { addHall(hallName, businesses[0]?.id ?? ''); setHallName(''); }} />
+        </View>
+      </Card>
+
+      <Text style={[s.section, { marginTop: 8 }]}>{t('settings.styles')}</Text>
+      <Card>
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {styles.map((x) => (
+            <Pressable key={x} onPress={() => removeStyle(x)} style={[s.row, { gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: FAM.bg }]}>
+              <Text style={{ color: FAM.text, fontSize: 13 }}>{x}</Text>
+              <Icon name="x" size={14} color={FAM.muted} />
+            </Pressable>
+          ))}
+        </View>
+        <View style={[s.row, { gap: 8 }]}>
+          <TextInput value={styleName} onChangeText={setStyleName} placeholder={t('settings.styleName')} placeholderTextColor={FAM.lilac} style={[s.input, { flex: 1 }]} />
+          <Button label={t('settings.addStyle')} kind="secondary" disabled={!styleName.trim()}
+            onPress={() => { addStyle(styleName); setStyleName(''); }} />
+        </View>
+      </Card>
+    </>
   );
 }

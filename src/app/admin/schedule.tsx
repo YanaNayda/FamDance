@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 
 import { FAM } from '@/constants/fam';
-import { TEMPLATE, type ClassSession, type DayKey, type Hall, type TemplateClass } from '@/features/admin/mock-data';
+import { type ClassSession, type DayKey, type HallId, type TemplateClass } from '@/features/admin/mock-data';
 import { NotificationsButton } from '@/features/admin/notifications';
 import { useAdmin } from '@/features/admin/store';
 import { Badge, Button, Chip, Header, Icon, Screen, Segmented, Sheet, s, type IconName } from '@/features/admin/ui';
@@ -13,16 +13,15 @@ import { useI18n } from '@/i18n';
 type Mode = 'week' | 'template';
 type Action = 'replace' | 'move' | 'cancel';
 const DAYS: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
-const hallColor = (h: Hall) => (h === 'BY' ? FAM.hallBY : FAM.hallPT);
 
 export default function AdminSchedule() {
-  const { t } = useI18n();
-  const { sessions } = useAdmin();
+  const { t, pick } = useI18n();
+  const { sessions, halls, template } = useAdmin();
   const [mode, setMode] = useState<Mode>('week');
-  const [hall, setHall] = useState<Hall | 'all'>('all');
+  const [hall, setHall] = useState<HallId | 'all'>('all');
   const [editing, setEditing] = useState<ClassSession | null>(null);
 
-  const byHall = <T extends { hall: Hall }>(list: T[]) => list.filter((x) => hall === 'all' || x.hall === hall);
+  const byHall = <T extends { hall: HallId }>(list: T[]) => list.filter((x) => hall === 'all' || x.hall === hall);
 
   const weekGroups = useMemo(() => {
     const groups = new Map<string, ClassSession[]>();
@@ -35,9 +34,9 @@ export default function AdminSchedule() {
   }, [sessions, hall]);
 
   const templateGroups = useMemo(
-    () => DAYS.map((d) => [d, byHall(TEMPLATE).filter((x) => x.day === d)] as const).filter(([, l]) => l.length > 0),
+    () => DAYS.map((d) => [d, byHall(template).filter((x) => x.day === d)] as const).filter(([, l]) => l.length > 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hall],
+    [hall, template],
   );
 
   return (
@@ -48,8 +47,7 @@ export default function AdminSchedule() {
 
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           <Chip label={t('common.all')} active={hall === 'all'} onPress={() => setHall('all')} />
-          <Chip label={t('hall.BY')} dot={FAM.hallBY} active={hall === 'BY'} onPress={() => setHall('BY')} />
-          <Chip label={t('hall.PT')} dot={FAM.hallPT} active={hall === 'PT'} onPress={() => setHall('PT')} />
+          {halls.map((h) => <Chip key={h.id} label={pick(h.name)} dot={h.color} active={hall === h.id} onPress={() => setHall(h.id)} />)}
         </View>
 
         {mode === 'week'
@@ -59,7 +57,7 @@ export default function AdminSchedule() {
                 <View key={key} style={{ gap: 8 }}>
                   <Text style={{ fontSize: 13, fontWeight: '600', color: FAM.muted }}>{t(`day.${day as DayKey}`)} {date}</Text>
                   {list.map((x) => (
-                    <SessionRow key={x.id} x={x} onPress={() => !x.isRental && x.status !== 'cancelled' && setEditing(x)} />
+                    <SessionRow key={x.id} x={x} onPress={() => x.status !== 'cancelled' && setEditing(x)} />
                   ))}
                 </View>
               );
@@ -83,14 +81,14 @@ export default function AdminSchedule() {
 }
 
 function TemplateRow({ x }: { x: TemplateClass }) {
-  const { t } = useI18n();
-  const { teacherName } = useAdmin();
+  const { t, pick } = useI18n();
+  const { teacherName, hallColor, hallName } = useAdmin();
   return (
     <View style={[s.listItem, { alignItems: 'flex-start' }]}>
       <Text style={{ width: 44, fontSize: 14, fontWeight: '600', color: FAM.text }}>{x.time}</Text>
       <View style={{ width: 4, height: 38, borderRadius: 2, backgroundColor: hallColor(x.hall) }} />
       <View style={{ flex: 1, gap: 3 }}>
-        <Text style={{ fontSize: 14, fontWeight: '600', color: FAM.text }}>{x.style} · {t(`hall.${x.hall}`)}</Text>
+        <Text style={{ fontSize: 14, fontWeight: '600', color: FAM.text }}>{x.style} · {pick(hallName(x.hall))}</Text>
         <Text style={[s.sub, { fontSize: 12 }]}>{teacherName(x.teacher)} · {t('schedule.capacity', { n: x.capacity })}</Text>
       </View>
       <Icon name="edit" color={FAM.muted} size={18} />
@@ -99,20 +97,15 @@ function TemplateRow({ x }: { x: TemplateClass }) {
 }
 
 function SessionRow({ x, onPress }: { x: ClassSession; onPress: () => void }) {
-  const { t } = useI18n();
-  const { rules, teacherName } = useAdmin();
+  const { t, pick } = useI18n();
+  const { rules, teacherName, hallColor, hallName } = useAdmin();
   const off = x.status === 'cancelled';
-  const color = x.isRental ? FAM.rental : hallColor(x.hall);
-  const title = x.isRental ? t('schedule.rental') : `${x.style} · ${t(`hall.${x.hall}`)}`;
-  const sub = x.isRental
-    ? `${t(`hall.${x.hall}`)} · ${t('schedule.rentalNote')}`
-    : `${teacherName(x.teacher)}${x.replacedTeacher ? ' ' + t('schedule.instead', { name: teacherName(x.replacedTeacher) }) : ''} · ${x.booked}/${x.capacity}`;
+  const color = hallColor(x.hall);
+  const title = `${x.style} · ${pick(hallName(x.hall))}`;
+  const sub = `${teacherName(x.teacher)}${x.replacedTeacher ? ' ' + t('schedule.instead', { name: teacherName(x.replacedTeacher) }) : ''} · ${x.booked}/${x.capacity}`;
   return (
     <Pressable onPress={onPress} style={[s.listItem, { alignItems: 'flex-start', backgroundColor: off ? FAM.line : FAM.surface }]}>
-      <View style={{ width: 44 }}>
-        <Text style={{ fontSize: 14, fontWeight: '600', color: FAM.text }}>{x.time}</Text>
-        {x.end ? <Text style={[s.sub, { fontSize: 11 }]}>{x.end}</Text> : null}
-      </View>
+      <Text style={{ width: 44, fontSize: 14, fontWeight: '600', color: FAM.text }}>{x.time}</Text>
       <View style={{ width: 4, height: 44, borderRadius: 2, backgroundColor: color }} />
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={{ fontSize: 14, fontWeight: '600', color: off ? FAM.muted : FAM.text }}>{title}</Text>
@@ -120,17 +113,16 @@ function SessionRow({ x, onPress }: { x: ClassSession; onPress: () => void }) {
         {x.replacedTeacher && !off ? <Badge label={t('schedule.replaced')} tone="warning" /> : null}
         {off ? <Badge label={t('schedule.cancelled', { n: x.booked, k: rules.studioCancelBonusLessons })} tone="danger" /> : null}
         {x.status === 'moved' ? <Badge label={t('schedule.moved')} tone="primary" /> : null}
-        {x.isRental ? <Badge label={t('schedule.blocksHall')} tone="muted" /> : null}
       </View>
-      {!x.isRental && !off ? <Icon name="edit" color={FAM.muted} size={18} /> : null}
+      {!off ? <Icon name="edit" color={FAM.muted} size={18} /> : null}
     </Pressable>
   );
 }
 
 // A03: заменить тренера / перенести / отменить
 function ChangeSheet({ session, onClose }: { session: ClassSession | null; onClose: () => void }) {
-  const { t } = useI18n();
-  const { rules, teachers, teacherName, cancelSession, moveSession, replaceTeacher } = useAdmin();
+  const { t, pick } = useI18n();
+  const { rules, teachers, teacherName, hallName, cancelSession, moveSession, replaceTeacher } = useAdmin();
   const [action, setAction] = useState<Action>('cancel');
   const [teacher, setTeacher] = useState<string | null>(null);
   const [push, setPush] = useState(true);
@@ -159,7 +151,7 @@ function ChangeSheet({ session, onClose }: { session: ClassSession | null; onClo
   const label = action === 'cancel' ? t('change.confirmCancel') : action === 'move' ? t('change.confirmMove') : t('change.confirmReplace');
 
   return (
-    <Sheet visible onClose={onClose} title={`${session.style} · ${session.time}`} sub={`${t(`hall.${session.hall}`)} · ${t(`day.${session.day}`)} ${session.date} · ${t('change.booked', { n: session.booked })}`}>
+    <Sheet visible onClose={onClose} title={`${session.style} · ${session.time}`} sub={`${pick(hallName(session.hall))} · ${t(`day.${session.day}`)} ${session.date} · ${t('change.booked', { n: session.booked })}`}>
       {options.map((o) => {
         const on = action === o.key;
         return (
