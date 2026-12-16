@@ -1,20 +1,41 @@
-// Временный экран выбора роли для хакатона — заменится экраном входа (SMS/WhatsApp-код).
-// Здесь же можно сразу выбрать язык.
-import { Link, type Href } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+// Стартовый экран.
+//  • Supabase подключён → решает база: нет входа → /login, анкета не заполнена → /onboarding,
+//    иначе раздел по роли из profiles.role (admin / teacher / student).
+//  • Ключей нет (демо) → ручной выбор роли, всё на тестовых данных.
+import { Link, Redirect, type Href } from 'expo-router';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FAM } from '@/constants/fam';
 import { LanguageSwitcher } from '@/features/admin/language-switcher';
 import { useI18n } from '@/i18n';
+import { needsOnboarding, useAuth } from '@/lib/auth';
+import { supabase } from '@/lib/supabase';
+
+const HOME: Record<string, Href> = { admin: '/admin' as Href, teacher: '/teacher' as Href, student: '/student' as Href };
 
 const ROLES = [
-  { href: '/admin' as Href, label: 'role.admin' },
-  { href: '/teacher' as Href, label: 'role.teacher' },
-  { href: '/student' as Href, label: 'role.student' },
+  { href: HOME.admin, label: 'role.admin' },
+  { href: HOME.teacher, label: 'role.teacher' },
+  { href: HOME.student, label: 'role.student' },
 ] as const;
 
-export default function RolePicker() {
+export default function Start() {
+  const { session, profile, loading } = useAuth();
+  if (!supabase) return <RolePicker />;
+  if (loading || (session && !profile)) {
+    return (
+      <View style={{ flex: 1, backgroundColor: FAM.bg, justifyContent: 'center' }}>
+        <ActivityIndicator color={FAM.primary} size="large" />
+      </View>
+    );
+  }
+  if (!session || !profile) return <Redirect href="/login" />;
+  if (needsOnboarding(profile)) return <Redirect href="/onboarding" />;
+  return <Redirect href={HOME[profile.role] ?? HOME.student} />;
+}
+
+function RolePicker() {
   const { t } = useI18n();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: FAM.bg, padding: 24, justifyContent: 'center', gap: 12 }}>

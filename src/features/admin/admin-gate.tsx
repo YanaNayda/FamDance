@@ -1,21 +1,19 @@
 // Пускает в админку только после входа (когда подключён Supabase).
 // Это удобство для экрана; настоящая защита — RLS в базе: не-админ всё равно не получит данные.
-// Временный вход по email + пароль. Коллега делает общий вход по SMS-коду — тогда этот экран заменим.
-import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+// Вход общий для всех ролей (/login, код dorav32). Здесь только: не вошла → на /login, не админ → на старт.
+import { Redirect } from 'expo-router';
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 import { FAM } from '@/constants/fam';
 import { useI18n } from '@/i18n';
 
 import { useAdmin } from './store';
-import { Button, Card, s } from './ui';
+import { Button, Card } from './ui';
 
 export function AdminGate({ children }: { children: ReactNode }) {
   const { t } = useI18n();
-  const { mode, error, signIn, signOut, reload } = useAdmin();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { mode, error, signOut, reload } = useAdmin();
 
   if (mode === 'demo' || mode === 'live') return <>{children}</>;
 
@@ -38,19 +36,5 @@ export function AdminGate({ children }: { children: ReactNode }) {
     );
   }
 
-  return (
-    <View style={wrap}>
-      <Text style={{ fontSize: 28, fontWeight: '700', color: FAM.primary, textAlign: 'center' }}>FAM</Text>
-      <Text style={[s.sub, { textAlign: 'center' }]}>{t('auth.title')}</Text>
-      <Card>
-        <TextInput value={email} onChangeText={setEmail} placeholder="Email" autoCapitalize="none" keyboardType="email-address"
-          placeholderTextColor={FAM.lilac} style={s.input} />
-        <TextInput value={password} onChangeText={setPassword} placeholder={t('auth.password')} secureTextEntry
-          placeholderTextColor={FAM.lilac} style={s.input} />
-        {error ? <Text style={{ color: FAM.danger, fontSize: 13 }}>{error}</Text> : null}
-        <Button label={t('auth.signIn')} disabled={busy || !email || !password}
-          onPress={async () => { setBusy(true); await signIn(email, password); setBusy(false); }} />
-      </Card>
-    </View>
-  );
+  return <Redirect href="/login" />;
 }

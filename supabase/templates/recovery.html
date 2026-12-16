@@ -1,0 +1,15 @@
+<div style="font-family:Arial,sans-serif;background:#dad2dc;padding:24px">
+  <div style="max-width:480px;margin:auto;background:#ffffff;border-radius:12px;padding:24px;color:#2A0E31">
+    <h2 style="color:#381240;font-weight:400;letter-spacing:2px;margin-top:0">FAM dance studio</h2>
+    <p>We received a request to reset the password for {{ .Email }}.</p>
+    <p>Мы получили запрос на сброс пароля для {{ .Email }}.</p>
+    <p style="text-align:center;margin:28px 0">
+      <a href="{{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}&type=recovery"
+         style="background:#381240;color:#ffffff;padding:12px 24px;border-radius:12px;text-decoration:none">
+        Reset password / Сбросить пароль
+      </a>
+    </p>
+    <p style="color:#6E6479;font-size:13px">The link works once and expires in 1 hour. If you didn't ask for this, ignore this email.</p>
+    <p style="color:#6E6479;font-size:13px">Ссылка одноразовая и действует 1 час. Если вы не запрашивали сброс, просто проигнорируйте это письмо.</p>
+  </div>
+</div>

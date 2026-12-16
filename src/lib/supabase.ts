@@ -34,3 +34,7 @@ if (supabase && Platform.OS !== 'web') {
     else supabase.auth.stopAutoRefresh();
   });
 }
+
+// Для экранов входа/ученицы/преподавателя: они открываются только когда Supabase подключён
+// (без ключей приложение показывает демо-выбор роли), поэтому здесь клиент точно есть.
+export const supabaseRequired = supabase as NonNullable<typeof supabase>;

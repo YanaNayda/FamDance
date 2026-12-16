@@ -30,7 +30,6 @@ const K = {
   styles: 'fam.admin.styles', businesses: 'fam.admin.businesses', students: 'fam.admin.students',
 };
 const DEFAULT_PROFILE: Profile = { adminName: 'Яна', studioName: 'FAM Dance Studio' };
-const isUuid = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
 
 // useState, который в демо-режиме сохраняется на устройство и загружается при старте
 function usePersisted<T>(key: string, initial: T) {
@@ -193,7 +192,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         if (!n) return;
         const h: Hall = { id: `h${Date.now()}`, name: { en: n, ru: n, he: n }, business, color: HALL_COLORS[halls.length % HALL_COLORS.length] };
         setHalls([...halls, h]);
-        sync(() => remote.addHall(h));
+        sync(() => remote.addHall(h), true); // id зала даёт база → перечитываем
       },
       removeHall(id) { setHalls(halls.filter((h) => h.id !== id)); sync(() => remote.removeHall(id)); },
       setHallBusiness(id, business) { setHalls(halls.map((h) => (h.id === id ? { ...h, business } : h))); sync(() => remote.setHallBusiness(id, business)); },
@@ -210,19 +209,19 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       // ── расписание
       cancelSession(id, push, cls) {
         patchSession(id, { status: 'cancelled' });
-        sync(() => remote.patchSession(id, { status: 'cancelled', notify_students: push }));
+        sync(() => remote.cancelSession(id, push), true);
         if (push) notify('notif.cancelled', { n: bookedOf(id), cls });
       },
       moveSession(id, push, cls) {
         patchSession(id, { status: 'moved' });
-        sync(() => remote.patchSession(id, { status: 'moved', notify_students: push }));
+        sync(() => remote.moveSession(id, push));
         if (push) notify('notif.moved', { n: bookedOf(id), cls });
       },
       replaceTeacher(id, teacher, push, cls, teacherName) {
         const cur = sessions.find((x) => x.id === id);
         const replaced = cur?.replacedTeacher ?? cur?.teacher;
         patchSession(id, { teacher, replacedTeacher: replaced });
-        sync(() => remote.patchSession(id, { teacher_id: teacher, replaced_teacher_id: replaced ?? null, notify_students: push }));
+        sync(() => remote.replaceTeacher(id, teacher, replaced, push), true);
         if (push) notify('notif.replaced', { n: bookedOf(id), cls, name: teacherName });
       },
 
@@ -231,11 +230,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       addMembership(sid, m, price, method, methodLabel, name) {
         const full: Membership = { ...m, id: `m${Date.now()}`, lessonsLeft: m.plan, daysLeft: rules.membershipDays };
         patchStudent(sid, (s) => ({ ...s, trialBooked: false, memberships: [...s.memberships, full] }));
-        const business = hall(m.hall)?.business;
-        sync(() => remote.addMembership({
-          student_id: sid, style: m.style, hall_id: m.hall, plan: m.plan, valid_days: rules.membershipDays,
-          price, payment_method: method, business_id: business && isUuid(business) ? business : null,
-        }), true);
+        sync(() => remote.addMembership({ student_id: sid, style: m.style, hall_id: m.hall, plan: m.plan, price, payment_method: method }), true);
         notify('notif.membershipAdded', { name, plan: m.plan, style: m.style, price, method: methodLabel });
       },
       setBalance(sid, mid, lessonsLeft, name) {
@@ -248,10 +243,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         const d = Math.min(days, rules.freezeMaxDays);
         const req = students.find((s) => s.id === sid)?.freezeRequest;
         applyFreeze(sid, mid, d);
-        sync(async () => {
-          await remote.freeze(mid, d);
-          if (req?.id) await remote.resolveFreezeRequest(req.id, 'approved');
-        });
+        sync(() => remote.freeze(mid, d, req?.id), true);
         notify('notif.frozen', { name, n: d });
       },
       resolveFreeze(sid, approved, name) {
@@ -261,13 +253,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         if (approved && req && mid) {
           const d = Math.min(req.days, rules.freezeMaxDays);
           applyFreeze(sid, mid, d);
-          sync(async () => {
-            await remote.freeze(mid, d);
-            if (req.id) await remote.resolveFreezeRequest(req.id, 'approved');
-          });
+          sync(() => remote.freeze(mid, d, req.id), true);
         } else {
           patchStudent(sid, (s) => ({ ...s, freezeRequest: undefined }));
-          if (req?.id) sync(() => remote.resolveFreezeRequest(req.id!, 'declined'));
+          if (req?.id) sync(() => remote.declineFreezeRequest(req.id!));
         }
         notify(approved ? 'notif.freezeApproved' : 'notif.freezeDeclined', { name });
       },
@@ -288,7 +277,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       saveTeacher(t) {
         const exists = teachers.some((x) => x.id === t.id);
         setTeachers(exists ? teachers.map((x) => (x.id === t.id ? t : x)) : [...teachers, t]);
-        sync(() => remote.saveTeacher(t, !exists || !isUuid(t.id)), true);
+        sync(() => remote.saveTeacher(t), true);
       },
       removeTeacher(id) { setTeachers(teachers.filter((x) => x.id !== id)); sync(() => remote.removeTeacher(id)); },
     };
