@@ -38,6 +38,8 @@ const ICONS = {
   trash: ['trash', 'delete'],
   mail: ['envelope', 'mail'],
   phone: ['phone', 'call'],
+  home: ['house', 'home'],
+  bag: ['bag', 'shopping_bag'],
 } as const satisfies Record<string, readonly [SFSymbol, string]>;
 export type IconName = keyof typeof ICONS | 'chev';
 
@@ -60,11 +62,14 @@ export function Screen({ children }: { children: ReactNode }) {
 }
 
 export function Header({ title, over, right }: { title: string; over?: string; right?: ReactNode }) {
+  // направление — по языку, а не по первому символу (иначе «High Heels» в иврите уходит влево)
+  const { isRTL } = useI18n();
+  const dir = { alignSelf: 'flex-start', writingDirection: isRTL ? 'rtl' : 'ltr' } as const;
   return (
     <View style={s.header}>
       <View style={{ flex: 1 }}>
-        {over ? <Text style={s.over}>{over}</Text> : null}
-        <Text style={s.title}>{title}</Text>
+        {over ? <Text style={[s.over, dir]}>{over}</Text> : null}
+        <Text style={[s.title, dir]}>{title}</Text>
       </View>
       {right ? <View style={{ flexDirection: 'row', gap: 8 }}>{right}</View> : null}
     </View>
@@ -153,6 +158,14 @@ export function Field({ label, value, onChangeText, keyboardType, placeholder }:
         placeholderTextColor={FAM.lilac}
         style={s.input}
       />
+    </View>
+  );
+}
+
+export function ProgressBar({ value, color = FAM.success, track = FAM.line }: { value: number; color?: string; track?: string }) {
+  return (
+    <View style={{ height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: track }}>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: color, width: `${Math.min(100, Math.max(0, value * 100))}%` }} />
     </View>
   );
 }
