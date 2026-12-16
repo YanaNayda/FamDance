@@ -1,0 +1,84 @@
+{
+  "common": {
+    "continue": "Continue",
+    "save": "Save",
+    "cancel": "Cancel",
+    "comingSoon": "Coming soon",
+    "min": "min"
+  },
+  "auth": {
+    "welcome": "Welcome to FAM",
+    "phone": "Phone number",
+    "sendCode": "Send code",
+    "verifyTitle": "Enter the code",
+    "verifyHint": "We sent a 6-digit code by SMS to {{phone}}",
+    "createProfile": "Create profile",
+    "fullName": "Full name",
+    "email": "Email",
+    "birthDate": "Date of birth",
+    "rulesTitle": "Rules & health declaration",
+    "rulesAccept": "I have read and accept the studio rules and the health declaration",
+    "devLogin": "Dev login (no backend)"
+  },
+  "tabs": {
+    "home": "Home",
+    "schedule": "Schedule",
+    "buy": "Buy",
+    "profile": "Profile",
+    "today": "Today",
+    "month": "My month",
+    "overview": "Overview",
+    "students": "Students"
+  },
+  "home": {
+    "hi": "Hi, {{name}}",
+    "membership": "Membership",
+    "active": "Active",
+    "daysLeft": "days left",
+    "lessonsLeft": "of {{total}} lessons left",
+    "validTill": "Valid till {{date}}",
+    "bonus": "Bonus lesson",
+    "bonusProgress": "{{style}}: {{streak}} of {{goal}} in a row → next is free",
+    "myClasses": "My classes",
+    "freeCancelUntil": "Free cancel until {{date}}",
+    "booked": "Booked",
+    "lessonsShort": "{{left}} of {{total}} lessons left · till {{date}}"
+  },
+  "schedule": {
+    "title": "Schedule",
+    "allHalls": "All halls",
+    "spotsLeft": "{{count}} spots left",
+    "book": "Book",
+    "closesIn": "Closes in {{time}}",
+    "cancelled": "Cancelled • +1 lesson"
+  },
+  "booking": {
+    "session_cancelled": "This class was cancelled.",
+    "booking_closed": "Registration closes 2 hours before the class.",
+    "session_full": "This class is full.",
+    "no_subscription": "You have no membership for this style.",
+    "wrong_hall": "Your membership is for another hall.",
+    "no_credits": "You have no lessons left.",
+    "expired": "Your membership has expired.",
+    "ok": "You're booked!"
+  },
+  "profile": {
+    "title": "Profile",
+    "language": "Language",
+    "attendance": "Attendance journal",
+    "notifications": "Notifications",
+    "logout": "Log out",
+    "role": "Role (dev)"
+  },
+  "teacher": {
+    "today": "Today",
+    "markAttendance": "Mark attendance",
+    "attended": "Attended",
+    "noShow": "No-show"
+  },
+  "admin": {
+    "overview": "Overview",
+    "scheduleMgmt": "Schedule management",
+    "students": "Students"
+  }
+}

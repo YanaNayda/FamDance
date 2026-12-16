@@ -1,0 +1,84 @@
+{
+  "common": {
+    "continue": "Продолжить",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "comingSoon": "Скоро",
+    "min": "мин"
+  },
+  "auth": {
+    "welcome": "Добро пожаловать в FAM",
+    "phone": "Номер телефона",
+    "sendCode": "Получить код",
+    "verifyTitle": "Введите код",
+    "verifyHint": "Мы отправили 6-значный код по SMS на {{phone}}",
+    "createProfile": "Создать профиль",
+    "fullName": "Имя и фамилия",
+    "email": "Email",
+    "birthDate": "Дата рождения",
+    "rulesTitle": "Правила и декларация о здоровье",
+    "rulesAccept": "Я прочитала и принимаю правила студии и декларацию о здоровье",
+    "devLogin": "Вход для разработки (без сервера)"
+  },
+  "tabs": {
+    "home": "Главная",
+    "schedule": "Расписание",
+    "buy": "Купить",
+    "profile": "Профиль",
+    "today": "Сегодня",
+    "month": "Мой месяц",
+    "overview": "Обзор",
+    "students": "Ученицы"
+  },
+  "home": {
+    "hi": "Привет, {{name}}",
+    "membership": "Абонемент",
+    "active": "Активен",
+    "daysLeft": "дней осталось",
+    "lessonsLeft": "из {{total}} занятий осталось",
+    "validTill": "Действует до {{date}}",
+    "bonus": "Бонусное занятие",
+    "bonusProgress": "{{style}}: {{streak}} из {{goal}} подряд → следующее бесплатно",
+    "myClasses": "Мои занятия",
+    "freeCancelUntil": "Бесплатная отмена до {{date}}",
+    "booked": "Записана",
+    "lessonsShort": "Осталось {{left}} из {{total}} · до {{date}}"
+  },
+  "schedule": {
+    "title": "Расписание",
+    "allHalls": "Все залы",
+    "spotsLeft": "Осталось мест: {{count}}",
+    "book": "Записаться",
+    "closesIn": "Запись закроется через {{time}}",
+    "cancelled": "Отменено • +1 занятие"
+  },
+  "booking": {
+    "session_cancelled": "Это занятие отменено.",
+    "booking_closed": "Запись закрывается за 2 часа до начала занятия.",
+    "session_full": "Мест больше нет.",
+    "no_subscription": "У вас нет абонемента на этот стиль.",
+    "wrong_hall": "Ваш абонемент для другого зала.",
+    "no_credits": "У вас не осталось занятий.",
+    "expired": "Срок действия абонемента истёк.",
+    "ok": "Вы записаны!"
+  },
+  "profile": {
+    "title": "Профиль",
+    "language": "Язык",
+    "attendance": "Журнал посещений",
+    "notifications": "Уведомления",
+    "logout": "Выйти",
+    "role": "Роль (dev)"
+  },
+  "teacher": {
+    "today": "Сегодня",
+    "markAttendance": "Отметить посещение",
+    "attended": "Пришла",
+    "noShow": "Не пришла"
+  },
+  "admin": {
+    "overview": "Обзор",
+    "scheduleMgmt": "Управление расписанием",
+    "students": "Ученицы"
+  }
+}

@@ -1,0 +1,19 @@
+# Minimal local config for `supabase start`. Run `supabase init` to regenerate the full file if needed.
+project_id = "fam-dance-studio"
+
+[auth]
+site_url = "famdance://"
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+
+# Test numbers for development: no SMS is sent, the code is fixed.
+[auth.sms.test_otp]
+972500000001 = "123456"
+972500000002 = "123456"
+972500000003 = "123456"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]

@@ -1,0 +1,84 @@
+{
+  "common": {
+    "continue": "המשך",
+    "save": "שמירה",
+    "cancel": "ביטול",
+    "comingSoon": "בקרוב",
+    "min": "דק׳"
+  },
+  "auth": {
+    "welcome": "ברוכה הבאה ל־FAM",
+    "phone": "מספר טלפון",
+    "sendCode": "שליחת קוד",
+    "verifyTitle": "הזיני את הקוד",
+    "verifyHint": "שלחנו קוד בן 6 ספרות ב־SMS אל {{phone}}",
+    "createProfile": "יצירת פרופיל",
+    "fullName": "שם מלא",
+    "email": "אימייל",
+    "birthDate": "תאריך לידה",
+    "rulesTitle": "תקנון והצהרת בריאות",
+    "rulesAccept": "קראתי ואני מאשרת את תקנון הסטודיו ואת הצהרת הבריאות",
+    "devLogin": "כניסת פיתוח (בלי שרת)"
+  },
+  "tabs": {
+    "home": "בית",
+    "schedule": "מערכת שעות",
+    "buy": "קנייה",
+    "profile": "פרופיל",
+    "today": "היום",
+    "month": "החודש שלי",
+    "overview": "סקירה",
+    "students": "תלמידות"
+  },
+  "home": {
+    "hi": "היי, {{name}}",
+    "membership": "מנוי",
+    "active": "פעיל",
+    "daysLeft": "ימים נותרו",
+    "lessonsLeft": "מתוך {{total}} שיעורים נותרו",
+    "validTill": "בתוקף עד {{date}}",
+    "bonus": "שיעור בונוס",
+    "bonusProgress": "{{style}}: {{streak}} מתוך {{goal}} ברצף ← הבא חינם",
+    "myClasses": "השיעורים שלי",
+    "freeCancelUntil": "ביטול חינם עד {{date}}",
+    "booked": "רשומה",
+    "lessonsShort": "נותרו {{left}} מתוך {{total}} · עד {{date}}"
+  },
+  "schedule": {
+    "title": "מערכת שעות",
+    "allHalls": "כל האולמות",
+    "spotsLeft": "נותרו {{count}} מקומות",
+    "book": "הרשמה",
+    "closesIn": "ההרשמה נסגרת בעוד {{time}}",
+    "cancelled": "בוטל • +1 שיעור"
+  },
+  "booking": {
+    "session_cancelled": "השיעור בוטל.",
+    "booking_closed": "ההרשמה נסגרת שעתיים לפני השיעור.",
+    "session_full": "השיעור מלא.",
+    "no_subscription": "אין לך מנוי לסגנון הזה.",
+    "wrong_hall": "המנוי שלך שייך לאולם אחר.",
+    "no_credits": "לא נשארו לך שיעורים.",
+    "expired": "תוקף המנוי הסתיים.",
+    "ok": "נרשמת!"
+  },
+  "profile": {
+    "title": "פרופיל",
+    "language": "שפה",
+    "attendance": "יומן נוכחות",
+    "notifications": "התראות",
+    "logout": "יציאה",
+    "role": "תפקיד (פיתוח)"
+  },
+  "teacher": {
+    "today": "היום",
+    "markAttendance": "סימון נוכחות",
+    "attended": "הגיעה",
+    "noShow": "לא הגיעה"
+  },
+  "admin": {
+    "overview": "סקירה",
+    "scheduleMgmt": "ניהול מערכת שעות",
+    "students": "תלמידות"
+  }
+}
