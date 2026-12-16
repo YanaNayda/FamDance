@@ -62,6 +62,7 @@ type Ctx = {
   addHall: (name: string, business: string) => void;
   removeHall: (id: HallId) => void;
   setHallBusiness: (id: HallId, business: string) => void;
+  setHallTelegram: (id: HallId, chat: string) => void;
   businesses: Business[];
   renameBusiness: (id: string, name: string) => void;
   styles: string[];
@@ -196,6 +197,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       },
       removeHall(id) { setHalls(halls.filter((h) => h.id !== id)); sync(() => remote.removeHall(id)); },
       setHallBusiness(id, business) { setHalls(halls.map((h) => (h.id === id ? { ...h, business } : h))); sync(() => remote.setHallBusiness(id, business)); },
+      setHallTelegram(id, chat) { setHalls(halls.map((h) => (h.id === id ? { ...h, telegramChatId: chat } : h))); sync(() => remote.setHallTelegram(id, chat)); },
       renameBusiness(id, name) { setBusinesses(businesses.map((b) => (b.id === id ? { ...b, name } : b))); sync(() => remote.renameBusiness(id, name)); },
       addStyle(name) {
         const n = name.trim();
@@ -208,19 +210,19 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       // ── расписание
       cancelSession(id, push, cls) {
         patchSession(id, { status: 'cancelled' });
-        sync(() => remote.patchSession(id, { status: 'cancelled' }));
+        sync(() => remote.patchSession(id, { status: 'cancelled', notify_students: push }));
         if (push) notify('notif.cancelled', { n: bookedOf(id), cls });
       },
       moveSession(id, push, cls) {
         patchSession(id, { status: 'moved' });
-        sync(() => remote.patchSession(id, { status: 'moved' }));
+        sync(() => remote.patchSession(id, { status: 'moved', notify_students: push }));
         if (push) notify('notif.moved', { n: bookedOf(id), cls });
       },
       replaceTeacher(id, teacher, push, cls, teacherName) {
         const cur = sessions.find((x) => x.id === id);
         const replaced = cur?.replacedTeacher ?? cur?.teacher;
         patchSession(id, { teacher, replacedTeacher: replaced });
-        sync(() => remote.patchSession(id, { teacher_id: teacher, replaced_teacher_id: replaced ?? null }));
+        sync(() => remote.patchSession(id, { teacher_id: teacher, replaced_teacher_id: replaced ?? null, notify_students: push }));
         if (push) notify('notif.replaced', { n: bookedOf(id), cls, name: teacherName });
       },
 

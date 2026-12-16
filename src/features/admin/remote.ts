@@ -72,7 +72,7 @@ export async function loadAll(userId: string): Promise<RemoteData> {
     rules: { ...DEFAULT_RULES, ...(s?.rules ?? {}) },
     prices: { ...DEFAULT_PRICES, ...(s?.prices ?? {}) },
     businesses: ok(businesses, 'businesses') ?? [],
-    halls: (ok(halls, 'halls') ?? []).map((h) => ({ id: h.id, name: { en: h.name_en, ru: h.name_ru, he: h.name_he }, business: h.business_id ?? '', color: h.color })),
+    halls: (ok(halls, 'halls') ?? []).map((h) => ({ id: h.id, name: { en: h.name_en, ru: h.name_ru, he: h.name_he }, business: h.business_id ?? '', color: h.color, telegramChatId: h.telegram_chat_id ?? '' })),
     styles: (ok(styles, 'styles') ?? []).map((x) => x.name),
     teachers: (ok(teachers, 'teachers') ?? []).map((x) => ({ id: x.id, name: x.full_name, phone: x.phone ?? '', email: x.email ?? '', styles: x.styles ?? '', photoUri: x.photo_url ?? undefined })),
     template: (ok(templates, 'templates') ?? []).map((x) => ({ id: x.id, day: x.day, time: hhmm(x.start_time), style: x.style, hall: x.hall_id, teacher: x.teacher_id, capacity: x.capacity })),
@@ -120,10 +120,12 @@ export const remote = {
   addHall: (h: Hall) => run(db().from('halls').insert({ id: h.id, name_en: h.name.en, name_ru: h.name.ru, name_he: h.name.he, business_id: h.business || null, color: h.color }), 'hall'),
   removeHall: (id: string) => run(db().from('halls').delete().eq('id', id), 'hall'),
   setHallBusiness: (id: string, business: string) => run(db().from('halls').update({ business_id: business }).eq('id', id), 'hall'),
+  setHallTelegram: (id: string, chat: string) => run(db().from('halls').update({ telegram_chat_id: chat.trim() || null }).eq('id', id), 'hall telegram'),
   renameBusiness: (id: string, name: string) => run(db().from('businesses').update({ name }).eq('id', id), 'business'),
   addStyle: (name: string) => run(db().from('styles').insert({ name }), 'style'),
   removeStyle: (name: string) => run(db().from('styles').delete().eq('name', name), 'style'),
-  patchSession: (id: string, change: { status?: string; teacher_id?: string; replaced_teacher_id?: string | null }) =>
+  // notify_students → база отправит (или нет) сообщение в Telegram-группу зала (supabase/telegram.sql)
+  patchSession: (id: string, change: { status?: string; teacher_id?: string; replaced_teacher_id?: string | null; notify_students: boolean }) =>
     run(db().from('class_sessions').update(change).eq('id', id), 'session'),
   setVeteran: (id: string, veteran: boolean) => run(db().from('profiles').update({ veteran }).eq('id', id), 'student'),
   addMembership: (m: { student_id: string; style: string; hall_id: string; plan: number; valid_days: number; price: number; payment_method: string; business_id: string | null }) =>

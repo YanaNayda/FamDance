@@ -13,7 +13,7 @@ export const BUSINESSES: Business[] = [
 
 // ── Залы (админ добавляет новые в «Настройках»)
 export type HallId = string;
-export type Hall = { id: HallId; name: Localized; business: string; color: string };
+export type Hall = { id: HallId; name: Localized; business: string; color: string; telegramChatId?: string };
 export const HALLS: Hall[] = [
   { id: 'BY', name: L('Bat Yam', 'Бат-Ям', 'בת ים'), business: 'b1', color: '#E07ACF' },
   { id: 'PT', name: L('Petah Tikva', 'Петах-Тиква', 'פתח תקווה'), business: 'b2', color: '#8E9BEA' },

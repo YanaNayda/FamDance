@@ -129,7 +129,7 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
 // Залы (каждый привязан к одному бизнесу — отдельный счёт Grow), бизнесы и стили
 function HallsAndStyles() {
   const { t, pick } = useI18n();
-  const { halls, businesses, styles, addHall, removeHall, setHallBusiness, renameBusiness, addStyle, removeStyle } = useAdmin();
+  const { halls, businesses, styles, addHall, removeHall, setHallBusiness, setHallTelegram, renameBusiness, addStyle, removeStyle } = useAdmin();
   const [hallName, setHallName] = useState('');
   const [styleName, setStyleName] = useState('');
   return (
@@ -142,7 +142,7 @@ function HallsAndStyles() {
       </Card>
 
       <Text style={[s.section, { marginTop: 8 }]}>{t('settings.halls')}</Text>
-      <Text style={[s.sub, { fontSize: 12 }]}>{t('settings.hallsHint')}</Text>
+      <Text style={[s.sub, { fontSize: 12 }]}>{t('settings.hallsHint')} {t('settings.telegramHint')}</Text>
       <Card>
         {halls.map((h) => (
           <View key={h.id} style={{ gap: 6 }}>
@@ -154,6 +154,8 @@ function HallsAndStyles() {
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
               {businesses.map((b) => <Chip key={b.id} label={b.name} active={h.business === b.id} onPress={() => setHallBusiness(h.id, b.id)} />)}
             </View>
+            <TextInput value={h.telegramChatId ?? ''} onChangeText={(v) => setHallTelegram(h.id, v)} placeholder={t('settings.telegramChat')}
+              placeholderTextColor={FAM.lilac} keyboardType="numbers-and-punctuation" autoCapitalize="none" style={s.input} />
           </View>
         ))}
         <View style={[s.row, { gap: 8 }]}>
