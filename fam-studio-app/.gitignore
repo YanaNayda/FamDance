@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.local
+apps/mobile/.env.local
+apps/mobile/dist/
+apps/mobile/.expo/
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/
+*.log

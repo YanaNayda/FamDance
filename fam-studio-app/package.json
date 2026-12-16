@@ -1,0 +1,24 @@
+{
+  "name": "fam-studio-app",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test:rules": "npm run test -w @fam/rules",
+    "test:db": "vitest run --config tests/db/vitest.config.ts",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "web": "npm run web -w mobile"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@supabase/supabase-js": "^2.49.0",
+    "serve": "^14.2.8",
+    "supabase": "^3.6.0",
+    "typescript": "~5.8.3",
+    "vitest": "^3.2.0"
+  }
+}
