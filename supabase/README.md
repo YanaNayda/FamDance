@@ -17,56 +17,41 @@ Secret / service_role ключ и пароль базы в приложение 
 Клиент уже есть: `src/lib/supabase.ts` → `import { supabase } from '@/lib/supabase'`.
 После правки `.env.local` перезапустить `npx expo start --clear`.
 
-## 2. Создать таблицы
+## 2. Создать таблицы (уже сделано в проекте FamDance)
 
-SQL Editor → вставить `supabase/schema.sql` → Run. Потом `supabase/seed.sql` (тестовые данные).
-В `seed.sql` перед запуском заменить телефоны/email админов на настоящие.
+SQL Editor → запустить по порядку:
+1. `migrations/20261216000001_core_schema.sql` — основная схема (dorav32): залы, стили, расписание, абонементы,
+   журнал баланса `credit_ledger`, записи, бонус, функции `book_session`, `cancel_booking`, `mark_attendance`, `cancel_session`.
+2. `migrations/20261216000002_auth_validation.sql` — проверка анкеты при регистрации.
+3. `migrations/20261216000003_admin_extensions.sql` — админка и Telegram: настройки, заявки на заморозку,
+   сообщения ученицам, `admin_add_subscription`, `admin_set_balance`, `admin_freeze`, триггеры Telegram.
+4. `seed.sql` — бизнесы, залы, стили, цены.
+5. `demo-people.sql`, `demo-students-more.sql` — демо: 4 преподавателя, 48 учениц, расписание, записи.
 
-## 3. Таблицы
+## 3. Как устроено
 
-| Таблица | Что хранит |
-|---|---|
-| `profiles` | Все люди. `role`: `admin` / `teacher` / `student`. `user_id` → `auth.users` |
-| `businesses`, `halls`, `styles` | Бизнесы владелиц, залы (каждый к одному бизнесу), стили |
-| `studio_settings` | Одна строка: правила и цены (jsonb) |
-| `class_templates` | Шаблон недели |
-| `class_sessions` | Конкретные занятия (замены, отмены) |
-| `memberships` | Абонементы (1 стиль + 1 зал), баланс, заморозка, оплата |
-| `bookings` | Записи учениц на занятия + посещаемость (`attended` / `missed`) |
-| `freeze_requests` | Запросы заморозки (админ одобряет) |
-| `announcements` | Сообщения ученицам |
+- Баланс абонемента = сумма строк `credit_ledger` (покупка +8, запись −1, отмена заранее +1…). Меняем только через функции.
+- Срок абонемента считает view `subscription_status_v` (31 день с первого занятия, не позже 7 дней после покупки).
+- Расписание для всех — view `schedule_v` (с числом записанных), преподаватели — `teachers_v`.
 
-Представления для экранов: `membership_status` (с `days_left`), `session_overview` (с `booked`), `student_overview`.
+## 4. Вход и регистрация (экраны: src/app/login.tsx, onboarding.tsx)
 
-## 4. Для логина и регистрации
-
-- Вход по спецификации — **код по SMS**: `supabase.auth.signInWithOtp({ phone: '+9725...' })`,
-  потом `supabase.auth.verifyOtp({ phone, token, type: 'sms' })`.
-  Нужно включить Phone provider: Authentication → Sign In / Providers → Phone, и подключить SMS-провайдера (Twilio и др.).
-  Для демо на хакатоне можно добавить тестовые номера с фиксированным кодом там же (Test phone numbers), без настоящих SMS.
-- Телефон — в формате E.164: `+972501234567`.
-- **Профиль создаётся сам.** Триггер `on_auth_user_created`: при первом входе ищет в `profiles` строку с таким телефоном или email
-  (её мог заранее завести админ — преподаватель или админ) и привязывает `user_id`. Если не нашёл — создаёт ученицу.
-  Поэтому роль клиент не выбирает: её назначает админ, и сменить свою роль нельзя (RLS).
-- Узнать роль после входа:
-  ```ts
-  const { data } = await supabase.from('profiles').select('id, role, full_name').eq('user_id', session.user.id).single();
-  // data.role → 'admin' | 'teacher' | 'student' → в какую часть приложения вести
-  ```
-- Регистрация ученицы (после первого входа): обновить свой профиль —
-  `full_name`, `email`, `birth_date`, `waiver_accepted_at: new Date().toISOString()` (чекбокс про травмы).
-- Выход: `supabase.auth.signOut()`.
+- Роль — только `profiles.role` (student / teacher / admin). Новый пользователь Auth → триггер создаёт профиль.
+- Ученица: регистрация по email + пароль (или SMS, когда подключат SMS-провайдера) → анкета → заявление.
+- Преподаватель: админ добавляет её в «Преподаватели» (= `staff_invites` по телефону/email). Когда она
+  регистрируется с этим телефоном или email — получает роль teacher.
+- Админ: создать пользователя в Authentication → Users, затем
+  `update profiles set role = 'admin', first_name = 'Имя' where email = '...';`
+- Для хакатона: Authentication → Sign In / Providers → Email → выключить «Confirm email».
 
 ## 5. Права (RLS)
 
-- **admin** — всё.
-- **teacher** — видит расписание, учениц, записи; отмечает посещаемость.
-- **student** — свой профиль, свои абонементы и записи, может записаться и попросить заморозку.
-- Не вошедший (`anon`) — ничего.
+Ученица видит только свои абонементы и записи, админ — всё; запись/отмена/посещаемость — через функции,
+которые сами проверяют правила и роль. Ключ `anon` без входа не видит ничего.
 
 ## 6. Уведомления в Telegram-группы
 
-Файл `supabase/telegram.sql` (уже применён). Когда админ отменяет, переносит занятие или меняет тренера
+Часть `migrations/…0003_admin_extensions.sql` (уже применён). Когда админ отменяет, переносит занятие или меняет тренера
 (с включённым «Сообщить в Telegram-группу зала»), или отправляет «Сообщение ученицам», база сама пишет в группу зала.
 
 1. Бот: в Telegram @BotFather → `/newbot` → получить токен.
@@ -76,4 +61,5 @@ SQL Editor → вставить `supabase/schema.sql` → Run. Потом `supab
    ```
 3. Добавить бота в группы студии. В группе написать `/start@имя_бота`.
 4. Узнать ID группы: открыть в браузере `https://api.telegram.org/bot<ТОКЕН>/getUpdates` → `"chat":{"id":-100...}`.
-5. Вписать ID в админке: Настройки → Залы → поле «ID Telegram-группы» (или SQL: `update halls set telegram_chat_id = '-100...' where id = 'BY';`).
+5. Вписать ID в админке: Настройки → Залы → поле «ID Telegram-группы» (или SQL: `update halls set telegram_chat_id = '-100...' where name = 'Bat Yam';`).
+6. Общая группа студии (новые ученицы и залы без своей группы): `update studio_settings set telegram_chat_id = '-100...';`
